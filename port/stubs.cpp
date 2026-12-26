@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "ppu_context.h"
+#include "../syscalls/sys_ppu_thread.h"
 
 extern "C" void     ps3_hle_register_ctx(uint32_t nid, const char* name, void (*fn)(ppu_context*));
 extern "C" uint32_t vm_read32(uint64_t a);
@@ -87,6 +88,18 @@ static void spawn(ppu_context* ctx, int arg)
 /* sys_game_process_exitspawn2(path, ...), and sceNpDrmProcessExitSpawn2(key, path, ...) for a program with a license. */
 static void exitspawn2(ppu_context* ctx) { spawn(ctx, 3); }
 static void drm_exitspawn2(ppu_context* ctx) { spawn(ctx, 4); }
+
+/* The main thread's stack is the first one at 0xD0000000, as on a PS3, and the menu can tell: its copy routine (0x3B604)
+ * has the PPU copy whatever shares the stack's top four bits, and that way never answers the fence the menu then waits for.
+ * The programs ask for 64 and 128 KB; host code runs on it here too. Returns its top. */
+extern "C" uint32_t collection_main_stack(void)
+{
+    const uint32_t base = vm_stack_allocate(&g_vm_stack_alloc, VM_PPU_STACK_SIZE);
+    if (!base) return 0;
+    g_ppu_main_stack_addr = base;
+    g_ppu_main_stack_size = VM_PPU_STACK_SIZE;
+    return base + VM_PPU_STACK_SIZE;
+}
 
 extern "C" void collection_lfqueue_register(void);
 

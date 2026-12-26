@@ -41,6 +41,7 @@ void     ppu_sysprx_register(void);           /* boot-critical CRT (sys_initiali
 void     ppu_fs_register(void);               /* cellFs over the real game directory */
 void     lv2_init_syscalls(void);             /* the lv2 syscall table */
 int      ppu_run(uint32_t entry_opd, uint32_t stack_top);
+uint32_t collection_main_stack(void);         /* stubs.cpp */
 void     cellGame_init_from_paramsfo(const char* sfo_path);  /* libs/system/cellGame.c */
 
 /* This port's own. */
@@ -102,9 +103,8 @@ extern "C" void rsx_d3d12_backend_record_ahead(void);
  * game image: sys_ppu_thread_create puts thread stacks at 0xD0000000, so a
  * smaller arena makes every spawned thread's stack access out of bounds. */
 #define VM_SIZE       0x100010000ull   /* the full 32-bit guest space + a 64K guard */
-#define STACK_TOP     0x0FF00000u      /* main-thread stack, below the 0x10000000 segment */
 /* What each program draws at: its display buffers. */
-static const struct { uint32_t w, h; } k_display[] = { { 1920, 1080 }, { 1280, 720 }, { 1280, 720 } };
+static const struct { uint32_t w, h; } k_display[] = { { 1280, 720 }, { 1280, 720 }, { 1280, 720 } };
 
 /* ---------------------------------------------------------------------------
  * Frame clock
@@ -389,6 +389,7 @@ static void title_environment(int program)
     env_default("D3D12_RECORD_AHEAD", "1");
     env_default("PS3_SAVEDATA_BACKUPS", "5");
     env_default("PS3_VERBOSE", "0");
+    if (program == 2) env_default("TTY_DROP", "cellSysutilCheckCallback: ");   /* its movie player's, thousands a second */
     env_default("SPU_MFC_LOOKUP_CACHE", "1");
     env_default("SPU_IJMP_LOCAL", "1");
     env_default("SPU_DMA_REPEAT_SECS", "604800"); /* the job policy module polls an empty list for as long as it is empty */
@@ -468,8 +469,10 @@ int main(int argc, char** argv)
     collection_diag_start();
     { extern void ps3_sampler_start(void); ps3_sampler_start(); }   /* PS3_SAMPLE=<ms> */
 
-    printf("\n[boot] dispatching entry OPD 0x%08X (stack top 0x%08X)\n\n", entry, STACK_TOP);
-    const int rc = ppu_run(entry, STACK_TOP);
+    const uint32_t stack_top = collection_main_stack();
+    if (!stack_top) return 1;
+    printf("\n[boot] dispatching entry OPD 0x%08X (stack top 0x%08X)\n\n", entry, stack_top);
+    const int rc = ppu_run(entry, stack_top);
     printf("\n[boot] ppu_run returned %d (entry function unwound)\n", rc);
     return g_sys_process_exit_called ? (int)g_sys_process_exit_code : 0;
 }

@@ -9,7 +9,7 @@
     python scripts/collection.py lift                 PPU -> C++ in recompiled/<program>/, SPU in spu/
     python scripts/collection.py build                configure + build with clang-cl -> build/
     python scripts/collection.py run menu|gow1|gow2   start the port, log to logs/
-    python scripts/collection.py check gow1           boot to the first fight, compare with a baseline
+    python scripts/collection.py check gow1|gow2      boot to the first fight, compare with a baseline
 
 The programs come from the update 1.01, the data from the disc: EBOOT.BIN is the menu that picks a game, GOW1.self is God
 of War and GOW2.self is God of War II, all linked at 0x10000. Each becomes a DLL of its own, and the one exe loads the DLL
@@ -744,6 +744,7 @@ def cmd_run(args):
 # What to press to get from the start of a game to its first fight, and how long that takes. PAD_SCRIPT: second:button.
 CHECKS = {
     "gow1": {"pad": "55:0x4000,62:0x4000,68:0x4000", "from": 120, "seconds": 170},   # Cross through the menus
+    "gow2": {"pad": "45:0x4000,52:0x4000,60:0x4000", "from": 215, "seconds": 262},
 }
 CHECK_BASELINE = os.path.join(ROOT, "scripts", "check_baseline.json")
 # Log lines that mean a shader, a pipeline or the device failed.
