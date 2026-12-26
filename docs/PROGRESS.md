@@ -8,18 +8,18 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | Starts | yes, and starts either game | yes, as the disc's update | yes, as the disc's update |
 | Movies | the three logos | the opening one, 30 a second | the opening ones, 30 a second |
 | First fight | - | yes, 59.9 pictures a second | yes, 59.9 pictures a second |
-| The picture | right | right | glows are squares, see below |
+| The picture, by eye | right | right | right |
 | Trophy set | - | loads | loads |
 | Save and load | - | not tried here | not tried |
 | Sound | not listened to: automated runs are muted | the same | the same |
 
 `python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
-frame rate with `scripts/check_baseline.json`. The contact sheet it leaves in `logs/` is for the eye. God of War II has no baseline yet:
-its picture is not right.
+frame rate with `scripts/check_baseline.json`. The contact sheet it leaves in `logs/` is for the eye: the first
+baseline of God of War was of a picture without its fog. Neither game has been compared with RPCS3 side by side yet.
 
 ## Known
 
-- God of War II: the glow around the lamps of the first hall is a square with hard edges, and some frames of the fight are black.
+- Lines (sparks) are drawn one pixel wide, whatever width the game sets.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB.
 
@@ -30,3 +30,8 @@ its picture is not right.
   stack", the PPU copied, and the fence it then waited for never came. The main stack is now the first at 0xD0000000, as on a PS3.
 - **The menu was black.** It draws at 2560x1440 and halves that into its display buffers with the 2D engine, in pieces of 512x512.
   The D3D12 backend now draws such copies from the target that holds the source (ps3recomp, `BLIT_RESOLVE`).
+- **God of War II's levels wore the wrong textures**, and God of War had no fog. Both store opaque textures as D8R8G8B8 (0x9E), which
+  the D3D12 backend could decode but did not bind: the unit kept the texture of an earlier draw. Found by walking the command ring in
+  a capture (`RSX_CAP_MEM`): the game set textures no draw was recorded with.
+- **Some frames of God of War II's fights were black.** Its sparks are lines, which the backend recorded as flat 2D on the display, so
+  a flip showed the batch before its frame was done. Lines now go through the game's vertex program like triangles.

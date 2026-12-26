@@ -1,9 +1,16 @@
 {
   "gow1": {
     "frames": 24,
-    "mean": 34.3,
-    "black": 0.09,
-    "p50": 27,
+    "mean": 47.7,
+    "black": 0.046,
+    "p50": 43,
+    "flips_per_s": 59.9
+  },
+  "gow2": {
+    "frames": 24,
+    "mean": 80.8,
+    "black": 0.003,
+    "p50": 67,
     "flips_per_s": 59.9
   }
 }
