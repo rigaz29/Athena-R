@@ -43,3 +43,22 @@ baseline of God of War was of a picture without its fog. Neither game has been c
 - **God of War II showed a second, blurred Kratos beside the first, and streaks along the bottom.** Its viewports are half a pixel
   off their rectangle (VIEWPORT_OFFSET 152.5 for a width of 304), which the backend left out: each of the glow's 17 blur passes moved
   the picture by half a texel. The offset is now part of the draw (`vpd=` in a capture's manifest; `VP_SUBPIXEL=0` leaves it out).
+- **Both games' picture was stretched.** They draw at 1216x684 and their last pass puts that into the middle of the 1280x720
+  display, with the viewport's transform; the backend took only the rectangle, so the picture filled the display through a point
+  sample, some rows and columns twice. The transform is drawn whole now. The border is a television's overscan, so
+  `port/picture.cpp` changes the games' table of display modes and they draw at 1280x720. `display.tv_border = on`
+  (`TV_BORDER=1`) is the console's picture, for comparing.
+- **The load screen said January 1, 1970.** The times of a save's files were never filled in on Windows.
+
+## Compared with RPCS3
+
+`tools/rpcs3_run.py` runs the disc and the update in RPCS3 from `gamedata/rpcs3cmp`, a folder of its own with copies of the
+saves, presses keys and takes pictures. Compare with `TV_BORDER=1`. RPCS3 needs Write Color Buffers, the plain Shader Recompiler (the
+other modes leave draws out while they compile) and the monitor on.
+
+- God of War, the first save point: the mean colour is the same to 0.2 of 255 in each channel; what differs is what moves (rain,
+  light, the wet deck's shine). RPCS3's picture is 0.4 of a pixel to the side of ours, not explained.
+- God of War, the opening on the cliff: RPCS3 covers the sky with fog, all but a patch. Ours is right: the resolve pass gives what
+  is at the far depth or beyond (`depth >= constant`) a fog of its own, and RPCS3 on an AMD GPU, with no 24-bit depth format,
+  presumably comes out a little under it.
+- Not yet: the shine of the wet deck over time (ours comes and goes every 4 seconds), the fights, God of War II, the sound.
