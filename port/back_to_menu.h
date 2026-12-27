@@ -7,4 +7,7 @@ void collection_back_start(void);
 /* The question is up: the title is to be held still. */
 int collection_back_asking(void);
 
+/* In the menu, before it starts: a game went back to it, so it comes up without its logos. */
+void collection_menu_skip_logos(void);
+
 #endif

@@ -720,11 +720,11 @@ def cmd_run(args):
         env[k] = v
     say("log: " + os.path.relpath(log, ROOT))
     args.log = log
-    names, prog = list(PROGRAMS), args.program
+    names, prog, back = list(PROGRAMS), args.program, []
     end = time.monotonic() + args.seconds if args.seconds else None
     with open(log, "wb") as f:
         while True:
-            p = subprocess.Popen([exe, "--game", prog] + args.extra, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
+            p = subprocess.Popen([exe, "--game", prog] + back + args.extra, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
             say("pid: %d" % p.pid)
             try:
                 rc = p.wait(max(0.1, end - time.monotonic()) if end else None) & 0xFFFFFFFF
@@ -736,6 +736,7 @@ def cmd_run(args):
             if not EXIT_SPAWN <= rc < EXIT_SPAWN + len(names):
                 break
             prog = names[rc - EXIT_SPAWN]   # the program asked for another one: port/stubs.cpp, exitspawn2
+            back = ["--from-game"] if prog == names[0] else []   # its logos have been seen
             say("exitspawn: " + prog)
     say("exit code 0x%X, %s of log" % (rc & 0xFFFFFFFF, "%.1f MB" % (os.path.getsize(log) / 2**20)))
     return 0

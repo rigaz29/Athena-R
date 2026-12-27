@@ -24,7 +24,9 @@ baseline of God of War was of a picture without its fog. Neither game has been c
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
-  (`port/back_to_menu.cpp`): a question that holds the game still, but not a movie. The menu then starts from its logos.
+  (`port/back_to_menu.cpp`): a question that holds the game still, but not a movie. The menu then comes up in a second or two,
+  without its 19 seconds of logos: `scripts/hooks_menu.json` calls the port before the menu's update, which stops the film as Circle
+  stops the credits. A first start shows them, as on a PS3. A change to the hooks needs `lift menu` before `build`.
 
 ## Found on the way
 

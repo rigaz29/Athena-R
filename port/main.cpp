@@ -1,7 +1,7 @@
 /*
  * Collection-R -- the entry point
  *
- *   Collection-R.exe --game menu|gow1|gow2 [--elf <file>]
+ *   Collection-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
  * program's ELF, starts the frame clock and runs the entry. One process runs one of the update's three programs; the menu
@@ -444,9 +444,12 @@ int main(int argc, char** argv)
 {
     const char* elf = NULL;
     const char* game = "menu";
-    for (int i = 1; i + 1 < argc; i++) {
-        if (!strcmp(argv[i], "--game"))     game = argv[++i];
-        else if (!strcmp(argv[i], "--elf")) elf = argv[++i];
+    bool from_game = false;             /* the menu, come back to: back_to_menu.cpp */
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--from-game")) from_game = true;
+        else if (i + 1 == argc) break;
+        else if (!strcmp(argv[i], "--game")) game = argv[++i];
+        else if (!strcmp(argv[i], "--elf"))  elf = argv[++i];
     }
     const int program = collection_program_index(game);
     ppu_vfs_root = getenv("PS3_VFS_ROOT");
@@ -462,6 +465,7 @@ int main(int argc, char** argv)
     load_settings();
     title_environment(program);
     if (program) collection_back_start();
+    else if (from_game) collection_menu_skip_logos();
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Collection-R %s: %s ===\n", COLLECTION_VERSION, game);

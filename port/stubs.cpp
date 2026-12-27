@@ -83,7 +83,8 @@ extern "C" void collection_start_program(int program)
     _putenv_s("PS3_TITLE", "");
     wchar_t exe[MAX_PATH], line[MAX_PATH + 64];
     GetModuleFileNameW(NULL, exe, MAX_PATH);
-    swprintf(line, MAX_PATH + 64, L"\"%ls\" --game %hs", exe, k_programs[program].name);
+    swprintf(line, MAX_PATH + 64, L"\"%ls\" --game %hs%ls", exe, k_programs[program].name,
+             program ? L"" : L" --from-game");   /* only a game goes to the menu */
     STARTUPINFOW si = {};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi;

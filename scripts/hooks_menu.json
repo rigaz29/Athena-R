@@ -1,0 +1,6 @@
+{
+  "note": "ppu_lifter.py --insn-hooks: the Collection's menu. Port functions called before an instruction.",
+  "hooks": [
+    {"addr": "0x00011BB8", "fn": "collection_menu_update", "note": "func_00011BB8: the menu's update, r3 its object. Its logos are passed over when a game went back to it (port/back_to_menu.cpp)"}
+  ]
+}
