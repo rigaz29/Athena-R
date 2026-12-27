@@ -1,5 +1,5 @@
 /*
- * Collection-R -- firmware functions this title needs and the HLE library does not have
+ * Athena-R -- firmware functions this title needs and the HLE library does not have
  */
 #include <windows.h>
 #include <stdint.h>
@@ -14,20 +14,20 @@ extern "C" void     ps3_hle_register_ctx(uint32_t nid, const char* name, void (*
 extern "C" uint32_t vm_read32(uint64_t a);
 extern "C" uint8_t  vm_read8(uint64_t a);
 
-/* The update's programs, in the order of --game's names: scripts/collection.py, PROGRAMS. */
+/* The update's programs, in the order of --game's names: scripts/athena.py, PROGRAMS. */
 static const struct { const char* name; const char* file; } k_programs[] = {
     { "menu", "EBOOT.BIN" }, { "gow1", "GOW1.self" }, { "gow2", "GOW2.self" },
 };
-#define EXIT_SPAWN 0x4F520000u   /* scripts/collection.py has it too */
+#define EXIT_SPAWN 0x4F520000u   /* scripts/athena.py has it too */
 
-extern "C" int collection_program_index(const char* name)
+extern "C" int athena_program_index(const char* name)
 {
     for (int i = 0; i < 3; i++)
         if (!strcmp(name, k_programs[i].name)) return i;
     return -1;
 }
 
-extern "C" const char* collection_program_name(int program) { return k_programs[program].name; }
+extern "C" const char* athena_program_name(int program) { return k_programs[program].name; }
 
 static void guest_string(uint32_t ea, char* out, size_t n)
 {
@@ -39,10 +39,10 @@ static void guest_string(uint32_t ea, char* out, size_t n)
 
 /* The program ends and the one at path takes its place, which is how the menu starts a game and a game goes back to it.
  * The lifted code of each is a DLL at the same guest addresses, so the exe starts again with the other one. scripts/
- * collection.py run sets COLLECTION_SUPERVISED and does that itself, on the exit code: the run stays one process at a time
+ * athena.py run sets ATHENA_SUPERVISED and does that itself, on the exit code: the run stays one process at a time
  * to it, in one log. */
 
-extern "C" void collection_start_program(int program);
+extern "C" void athena_start_program(int program);
 
 /* arg: the register the path is in; argv, envp, data, size, priority and flags follow. */
 static void spawn(ppu_context* ctx, int arg)
@@ -68,15 +68,15 @@ static void spawn(ppu_context* ctx, int arg)
         fflush(stderr);
         TerminateProcess(GetCurrentProcess(), 1);
     }
-    collection_start_program(program);
+    athena_start_program(program);
 }
 
 /* Ends this program and starts another of the three; does not return. */
-extern "C" void collection_start_program(int program)
+extern "C" void athena_start_program(int program)
 {
     fflush(stdout);
     fflush(stderr);
-    if (getenv("COLLECTION_SUPERVISED")) TerminateProcess(GetCurrentProcess(), EXIT_SPAWN + (unsigned)program);
+    if (getenv("ATHENA_SUPERVISED")) TerminateProcess(GetCurrentProcess(), EXIT_SPAWN + (unsigned)program);
 
     /* What this program's start set for itself is not the next one's. */
     _putenv_s("PS3_BOOT_PATH", "");
@@ -101,7 +101,7 @@ static void drm_exitspawn2(ppu_context* ctx) { spawn(ctx, 4); }
 /* The main thread's stack is the first one at 0xD0000000, as on a PS3, and the menu can tell: its copy routine (0x3B604)
  * has the PPU copy whatever shares the stack's top four bits, and that way never answers the fence the menu then waits for.
  * The programs ask for 64 and 128 KB; host code runs on it here too. Returns its top. */
-extern "C" uint32_t collection_main_stack(void)
+extern "C" uint32_t athena_main_stack(void)
 {
     const uint32_t base = vm_stack_allocate(&g_vm_stack_alloc, VM_PPU_STACK_SIZE);
     if (!base) return 0;
@@ -110,11 +110,11 @@ extern "C" uint32_t collection_main_stack(void)
     return base + VM_PPU_STACK_SIZE;
 }
 
-extern "C" void collection_lfqueue_register(void);
+extern "C" void athena_lfqueue_register(void);
 
-extern "C" void collection_register(void)
+extern "C" void athena_register(void)
 {
     ps3_hle_register_ctx(0x67F9FEDB, "sys_game_process_exitspawn2", exitspawn2);
     ps3_hle_register_ctx(0xE6C8F3F9, "sceNpDrmProcessExitSpawn2", drm_exitspawn2);
-    collection_lfqueue_register();
+    athena_lfqueue_register();
 }

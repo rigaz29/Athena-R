@@ -1,5 +1,5 @@
 /*
- * Collection-R -- from a game back to the Collection's menu
+ * Athena-R -- from a game back to the Collection's menu
  *
  * The games have no way back of their own: on a PS3 they are left through the XMB. Select and Start held together for a
  * second, or Esc, ask whether to go, and a yes ends the game as the menu's exitspawn ends the menu (stubs.cpp). In the
@@ -21,7 +21,7 @@
 #include "back_to_menu.h"
 
 extern "C" int  ps3_savedata_busy(void);                  /* cellSaveData.c */
-extern "C" void collection_start_program(int program);    /* stubs.cpp */
+extern "C" void athena_start_program(int program);    /* stubs.cpp */
 extern "C" uint32_t vm_read32(uint64_t a);
 extern "C" void     vm_write32(uint64_t a, uint32_t v);
 extern "C" uint64_t ppu_guest_call_ct(uint32_t code, uint32_t toc, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
@@ -33,7 +33,7 @@ static volatile LONG s_asking;      /* the question's thread runs */
 static volatile LONG s_up;          /* and the player has not answered yet */
 static volatile LONG64 s_answered;  /* when they last did (GetTickCount64) */
 
-int collection_back_asking(void) { return s_up; }
+int athena_back_asking(void) { return s_up; }
 
 static DWORD WINAPI ask(LPVOID)
 {
@@ -56,7 +56,7 @@ static DWORD WINAPI ask(LPVOID)
         int waited = 0;
         for (; ps3_savedata_busy() && waited < SAVE_WAIT_MS; waited += 10) Sleep(10);
         printf("[back] to the menu, %d ms waited for a save%s\n", waited, ps3_savedata_busy() ? ", which did not end" : "");
-        collection_start_program(0);
+        athena_start_program(0);
     }
     InterlockedExchange(&s_asking, 0);
     return 0;
@@ -111,7 +111,7 @@ static int key(int vk)
     return 1;
 }
 
-void collection_back_start(void)
+void athena_back_start(void)
 {
     ps3_settings_default("system", "pad_quit", "off");   /* the same two buttons, and this question instead */
     ps3_pad_set_filter(pad);
@@ -129,11 +129,11 @@ enum { MENU_PLAYER = 0x344, MENU_LOGO_TIME = 0x348, MENU_SHOWS = 0x350, PLAYER_R
 
 static int s_skip;               /* updates left to do it in; 0: the logos are as they are */
 
-void collection_menu_skip_logos(void) { s_skip = SKIP_FRAMES; }
+void athena_menu_skip_logos(void) { s_skip = SKIP_FRAMES; }
 
 /* scripts/hooks_menu.json: before each update of the menu's, on its thread; r3 is the object. The film is stopped once it is
  * ready, as the menu stops one, and the update then goes on as after its end. */
-extern "C" void collection_menu_update(ppu_context* ctx, uint32_t)
+extern "C" void athena_menu_update(ppu_context* ctx, uint32_t)
 {
     if (!s_skip) return;
     const uint32_t menu = (uint32_t)ctx->gpr[3], shows = vm_read32(menu + MENU_SHOWS);

@@ -1,6 +1,6 @@
 {
   "note": "ppu_lifter.py --insn-hooks: God of War II. Port functions called before an instruction.",
   "hooks": [
-    {"addr": "0x0024BA04", "fn": "collection_picture_size", "note": "The table of display modes, 1280x720: r0 and r9 are the size the game draws at, 1216x684 (port/picture.cpp)"}
+    {"addr": "0x0024BA04", "fn": "athena_picture_size", "note": "The table of display modes, 1280x720: r0 and r9 are the size the game draws at, 1216x684 (port/picture.cpp)"}
   ]
 }

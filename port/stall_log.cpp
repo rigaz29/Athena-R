@@ -69,7 +69,7 @@ static void print_thread(DWORD tid)
             GetModuleFileNameA(m, path, sizeof path);
         const char* file = strrchr(path, '\\');
         file = file ? file + 1 : path;
-        if (!_strnicmp(file, "collection", 10)) ours = 1;
+        if (!_strnicmp(file, "athena", 6)) ours = 1;
         at += snprintf(line + at, sizeof line - at, " %.32s+%llx", file, pc[i] - (DWORD64)m);
     }
     if (ours || name[0]) fprintf(stderr, "[stall]   %lu '%s' cpu %llu ms:%s\n", tid, name, cpu, line);
@@ -150,9 +150,9 @@ static DWORD WINAPI watch(LPVOID)
     }
 }
 
-void collection_stall_log_start(volatile long* presented)
+void athena_stall_log_start(volatile long* presented)
 {
-    if (const char* e = getenv("COLLECTION_STALL_MS")) s_limit = (DWORD)atoi(e);
+    if (const char* e = getenv("ATHENA_STALL_MS")) s_limit = (DWORD)atoi(e);
     s_presented = presented;
     if (s_limit) CloseHandle(CreateThread(NULL, 0, watch, NULL, 0, NULL));
 }

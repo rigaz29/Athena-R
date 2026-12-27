@@ -1,7 +1,7 @@
 /*
- * Collection-R -- the DLL side of the game's code (game_module.h)
+ * Athena-R -- the DLL side of the game's code (game_module.h)
  *
- * Built with no C runtime and no entry point. collection_game_init takes the program's table, then runs the constructors
+ * Built with no C runtime and no entry point. athena_game_init takes the program's table, then runs the constructors
  * the lifted SPU code registers itself from, which the C runtime would have run before main in one exe.
  */
 #include "game_module.h"
@@ -70,7 +70,7 @@ static void module_sync(const GameModuleHost* h)
  * and write the program's block, index 0. This is the one import, for that. */
 __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId(void);
 
-__declspec(dllexport) int collection_game_init(const GameModuleHost* h, GameModuleOut* out)
+__declspec(dllexport) int athena_game_init(const GameModuleHost* h, GameModuleOut* out)
 {
     out->thread_id = GetCurrentThreadId();
     out->tls_index = _tls_index;

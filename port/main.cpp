@@ -1,7 +1,7 @@
 /*
- * Collection-R -- the entry point
+ * Athena-R -- the entry point
  *
- *   Collection-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]
+ *   Athena-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
  * program's ELF, starts the frame clock and runs the entry. One process runs one of the update's three programs; the menu
@@ -42,12 +42,12 @@ void     ppu_sysprx_register(void);           /* boot-critical CRT (sys_initiali
 void     ppu_fs_register(void);               /* cellFs over the real game directory */
 void     lv2_init_syscalls(void);             /* the lv2 syscall table */
 int      ppu_run(uint32_t entry_opd, uint32_t stack_top);
-uint32_t collection_main_stack(void);         /* stubs.cpp */
+uint32_t athena_main_stack(void);         /* stubs.cpp */
 void     cellGame_init_from_paramsfo(const char* sfo_path);  /* libs/system/cellGame.c */
 
 /* This port's own. */
-void     collection_register(void);              /* stubs.cpp */
-int      collection_program_index(const char* name);
+void     athena_register(void);              /* stubs.cpp */
+int      athena_program_index(const char* name);
 int      game_module_load(const char* program);  /* game_module_host.c */
 void     game_module_sync(void);
 void     ppu_mm_fix(const unsigned char* coh);   /* PPU_MM_LEAN */
@@ -173,7 +173,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
 {
     ps3_thread_name("frame clock");   /* vblank ticks, the RSX drain and presents */
     const char* title = getenv("PS3_TITLE");
-    if (!title || !*title) title = "Collection-R";
+    if (!title || !*title) title = "Athena-R";
 
     /* The window on a thread of its own: held by the title bar, it would hold the game. */
     rsx_d3d12_backend_window_thread(1);
@@ -191,14 +191,14 @@ static DWORD WINAPI frame_clock(LPVOID program)
      * next 16 ms beat cost ~8 ms a frame in gameplay. Complete it when the
      * drain reaches it, but no sooner than one vblank period after the previous
      * one, the least a PS3 leaves between two flips: at 16 ms both games ran at
-     * 62 pictures a second, 3-4% fast. COLLECTION_FLIP_ON_BEAT=1 restores
-     * beat-only completion. COLLECTION_FLIP_MIN_MS changes the period; 0, with
+     * 62 pictures a second, 3-4% fast. ATHENA_FLIP_ON_BEAT=1 restores
+     * beat-only completion. ATHENA_FLIP_MIN_MS changes the period; 0, with
      * D3D12_VSYNC=0, lets the title run past 60 fps, for measuring it. */
-    const bool flip_on_reach = getenv("COLLECTION_FLIP_ON_BEAT") == nullptr;
+    const bool flip_on_reach = getenv("ATHENA_FLIP_ON_BEAT") == nullptr;
     ULONGLONG flip_min_us = 1001000ull / 60ull;   /* 16,683 us, as the beat */
-    if (const char* e = getenv("COLLECTION_FLIP_MIN_MS")) flip_min_us = (ULONGLONG)atoi(e) * 1000;
+    if (const char* e = getenv("ATHENA_FLIP_MIN_MS")) flip_min_us = (ULONGLONG)atoi(e) * 1000;
     unsigned drain_poll_ms = 1;
-    if (const char* e = getenv("COLLECTION_DRAIN_POLL_MS")) drain_poll_ms = (unsigned)atoi(e);
+    if (const char* e = getenv("ATHENA_DRAIN_POLL_MS")) drain_poll_ms = (unsigned)atoi(e);
     ULONGLONG last_flip_us = 0;
     /* A flip the drain reached and the ticker took, still waiting for
      * flip_min_us. Nothing drains while it waits, so the frame presented when it is
@@ -211,7 +211,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
     ULONGLONG paused_shown = 0;
 
     for (;;) {
-        const bool hold = collection_back_asking() && !cellVdec_playing();
+        const bool hold = athena_back_asking() && !cellVdec_playing();
         if (hold && held && rsx_ok) {
             if (!paused) ps3_audio_quiet(1);
             paused = true;
@@ -235,7 +235,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
          * millisecond of it is a millisecond the frame starts late: at 4 ms
          * the drain began 2-4 ms after each flip request. Check every 1 ms
          * (timeBeginPeriod(1) is set); an idle pass costs a few lock-free
-         * reads. COLLECTION_DRAIN_POLL_MS overrides.
+         * reads. ATHENA_DRAIN_POLL_MS overrides.
          *
          * A flip held for its period is completed at its time to the
          * microsecond: once it is under 2 ms away this pass spins to it, as the
@@ -380,18 +380,18 @@ static void env_default(const char* name, const char* value)
     if (!getenv(name)) _putenv_s(name, value);
 }
 
-/* collection-r.ini: COLLECTION_SETTINGS, else beside the executable. */
+/* athena-r.ini: ATHENA_SETTINGS, else beside the executable. */
 static void load_settings(void)
 {
     char path[1100];
-    const char* e = getenv("COLLECTION_SETTINGS");
+    const char* e = getenv("ATHENA_SETTINGS");
     if (e && *e) {
         snprintf(path, sizeof path, "%s", e);
     } else {
         const DWORD n = GetModuleFileNameA(NULL, path, sizeof path);
         char* slash = n && n < sizeof path ? strrchr(path, '\\') : NULL;
         if (!slash) return;
-        snprintf(slash + 1, sizeof path - (size_t)(slash + 1 - path), "collection-r.ini");
+        snprintf(slash + 1, sizeof path - (size_t)(slash + 1 - path), "athena-r.ini");
     }
     ps3_settings_load(path);
     ps3_settings_default("display", "window_size", "1280x720");
@@ -451,24 +451,24 @@ int main(int argc, char** argv)
         else if (!strcmp(argv[i], "--game")) game = argv[++i];
         else if (!strcmp(argv[i], "--elf"))  elf = argv[++i];
     }
-    const int program = collection_program_index(game);
+    const int program = athena_program_index(game);
     ppu_vfs_root = getenv("PS3_VFS_ROOT");
     char elf_buf[1100];
-    if (const char* dir = elf ? NULL : getenv("COLLECTION_ELF_DIR")) {
+    if (const char* dir = elf ? NULL : getenv("ATHENA_ELF_DIR")) {
         snprintf(elf_buf, sizeof elf_buf, "%s/%s.elf", dir, game);
         elf = elf_buf;
     }
     if (program < 0 || !elf || !ppu_vfs_root || !*ppu_vfs_root) {
-        printf("usage: %s --game menu|gow1|gow2, with PS3_VFS_ROOT and COLLECTION_ELF_DIR set: scripts/collection.py run\n", argv[0]);
+        printf("usage: %s --game menu|gow1|gow2, with PS3_VFS_ROOT and ATHENA_ELF_DIR set: scripts/athena.py run\n", argv[0]);
         return 2;
     }
     load_settings();
     title_environment(program);
-    if (program) collection_back_start();
-    else if (from_game) collection_menu_skip_logos();
+    if (program) athena_back_start();
+    else if (from_game) athena_menu_skip_logos();
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
-    printf("=== Collection-R %s: %s ===\n", COLLECTION_VERSION, game);
+    printf("=== Athena-R %s: %s ===\n", ATHENA_VERSION, game);
     pc_line();
 
     if (!game_module_load(game)) return 1;
@@ -494,15 +494,15 @@ int main(int argc, char** argv)
     ppu_sysprx_register();   /* boot-critical CRT */
     ppu_fs_register();       /* cellFs over the game directory */
     lv2_init_syscalls();     /* the lv2 syscall table */
-    collection_register();      /* after the library's, so this port's own win */
+    athena_register();      /* after the library's, so this port's own win */
 
     g_ps3_guest_caller = harness_guest_caller;
     CreateThread(NULL, 4u * 1024 * 1024, frame_clock, (LPVOID)(INT_PTR)program, 0, NULL);
-    collection_stall_log_start(&g_frames_presented);
-    collection_diag_start();
+    athena_stall_log_start(&g_frames_presented);
+    athena_diag_start();
     { extern void ps3_sampler_start(void); ps3_sampler_start(); }   /* PS3_SAMPLE=<ms> */
 
-    const uint32_t stack_top = collection_main_stack();
+    const uint32_t stack_top = athena_main_stack();
     if (!stack_top) return 1;
     printf("\n[boot] dispatching entry OPD 0x%08X (stack top 0x%08X)\n\n", entry, stack_top);
     const int rc = ppu_run(entry, stack_top);

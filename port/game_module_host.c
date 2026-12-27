@@ -1,5 +1,5 @@
 /*
- * Collection-R -- the program's side of the game's DLLs (game_module.h)
+ * Athena-R -- the program's side of the game's DLLs (game_module.h)
  */
 #include <windows.h>
 #include <intrin.h>
@@ -47,7 +47,7 @@ static void host_fill(void)
     s_api.tramp_offset = (uint64_t)((char*)&g_spu_trampoline_fn - ((char**)__readgsqword(0x58))[_tls_index]);
 }
 
-/* Loads collection_<program>.dll from beside the exe, or from COLLECTION_CODE_DIR, where a release builds it on the player's PC
+/* Loads athena_<program>.dll from beside the exe, or from ATHENA_CODE_DIR, where a release builds it on the player's PC
  * (builder.cpp). Before anything looks for lifted code. */
 int game_module_load(const char* program)
 {
@@ -56,17 +56,17 @@ int game_module_load(const char* program)
     const DWORD len = GetModuleFileNameW(NULL, path, MAX_PATH);
     wchar_t* slash = len && len < MAX_PATH ? wcsrchr(path, L'\\') : NULL;
     slash = slash ? slash + 1 : path;
-    swprintf(slash, 64, L"collection_%hs.dll", program);
+    swprintf(slash, 64, L"athena_%hs.dll", program);
     wchar_t dir[MAX_PATH];
-    const DWORD n = GetEnvironmentVariableW(L"COLLECTION_CODE_DIR", dir, MAX_PATH);
+    const DWORD n = GetEnvironmentVariableW(L"ATHENA_CODE_DIR", dir, MAX_PATH);
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES && n && n < MAX_PATH)
-        swprintf(path, MAX_PATH + 64, L"%ls\\collection_%hs.dll", dir, program);
+        swprintf(path, MAX_PATH + 64, L"%ls\\athena_%hs.dll", dir, program);
     HMODULE dll = LoadLibraryExW(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!dll) {
         fprintf(stderr, "[module] could not load %ls: error %lu\n", path, GetLastError());
         return 0;
     }
-    const GameModuleInit init = (GameModuleInit)(void*)GetProcAddress(dll, "collection_game_init");
+    const GameModuleInit init = (GameModuleInit)(void*)GetProcAddress(dll, "athena_game_init");
     host_fill();
     if (!init || !init(&s_api, &s_module)) {
         fprintf(stderr, "[module] %ls was built for another version of this program\n", path);

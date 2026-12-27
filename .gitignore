@@ -46,5 +46,5 @@ __pycache__/
 # ISO 9660 names of the executables
 *.pam
 *.PAM
-collection-r.ini
+athena-r.ini
 fp_dump.hlsl

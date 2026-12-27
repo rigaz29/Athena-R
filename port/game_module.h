@@ -1,7 +1,7 @@
 /*
- * Collection-R -- what the game's code needs from the program
+ * Athena-R -- what the game's code needs from the program
  *
- * The code of each of the update's programs is a DLL (collection_menu, collection_gow1, collection_gow2), built against nothing: no
+ * The code of each of the update's programs is a DLL (athena_menu, athena_gow1, athena_gow2), built against nothing: no
  * import library, no C runtime. The program fills one table with what the DLL calls (game_module_host.c), and the DLL
  * goes through it (game_module.c). The lists are every symbol the lifted code takes from outside itself; a new one is a
  * link error of the DLL, and goes here. From Origins-R's port/game_module.h.
@@ -18,7 +18,7 @@
     X(spu_begin_image) X(spu_drain_call) X(spu_halt) X(spu_ijmp_shadow) X(spu_img_restore) X(spu_indirect_branch)             \
     X(spu_overlay_register_region) X(spu_rchcnt) X(spu_rdch) X(spu_register_function) X(spu_stop)                             \
     X(spu_workload_register_img) X(spu_wrch)                                                                                  \
-    X(collection_menu_update) X(collection_picture_size)                                                                      \
+    X(athena_menu_update) X(athena_picture_size)                                                                      \
     X(vm_read8) X(vm_read16) X(vm_read32) X(vm_read64) X(vm_write8) X(vm_write16) X(vm_write32) X(vm_write64)
 
 /* The C runtime's, called by name. */

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""frames.py - numbers and a contact sheet from the frames a run dumped (CELLMARK_DUMP), for `collection.py check`.
+"""frames.py - numbers and a contact sheet from the frames a run dumped (CELLMARK_DUMP), for `athena.py check`.
 
     python scripts/frames.py <sheet.bmp> <frame.bmp>...    make a contact sheet
 """

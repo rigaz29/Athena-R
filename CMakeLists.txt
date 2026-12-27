@@ -1,17 +1,17 @@
 cmake_minimum_required(VERSION 3.20)
-project(CollectionRecomp
+project(AthenaRecomp
     VERSION 0.0.1
     LANGUAGES C CXX
     DESCRIPTION "God of War Collection (PS3, BCUS98229) static recompilation on ps3recomp"
 )
 
-# One program, Collection-R.exe, holds the runtime and none of the game's code. The update's three programs (the menu,
-# God of War, God of War II) are each a DLL, collection_<program>.dll, built against nothing: what the lifted code
+# One program, Athena-R.exe, holds the runtime and none of the game's code. The update's three programs (the menu,
+# God of War, God of War II) are each a DLL, athena_<program>.dll, built against nothing: what the lifted code
 # calls comes through a table (port/game_module.h). They are all linked at guest address 0x10000 and use the same
-# symbol names, so one process runs one of them. Build with scripts/collection.py build.
+# symbol names, so one process runs one of them. Build with scripts/athena.py build.
 
 if(NOT (WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
-    message(FATAL_ERROR "Builds with clang-cl on Windows: python scripts/collection.py build")
+    message(FATAL_ERROR "Builds with clang-cl on Windows: python scripts/athena.py build")
 endif()
 
 set(CMAKE_C_STANDARD 17)
@@ -69,7 +69,7 @@ set(port_includes
 # /W4: clang-cl takes -Wall for every warning there is.
 set(port_options /W4 -Wno-unused-parameter -fno-strict-aliasing -fwrapv)
 
-add_executable(Collection-R
+add_executable(Athena-R
     port/main.cpp
     port/diag.cpp
     port/stall_log.cpp
@@ -81,13 +81,13 @@ add_executable(Collection-R
     port/app.rc
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE})
-set_source_files_properties(port/app.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/port/collection.manifest")
+set_source_files_properties(port/app.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/port/athena.manifest")
 set_source_files_properties(port/cpu_check.c PROPERTIES COMPILE_DEFINITIONS "")
-target_include_directories(Collection-R PRIVATE "${RECOMP_ROOT}/menu" ${port_includes})
-target_compile_options(Collection-R PRIVATE ${port_options} $<$<COMPILE_LANGUAGE:CXX>:/Zc:tlsGuards->)
-target_link_libraries(Collection-R PRIVATE ps3recomp_runtime dbghelp user32 gdi32 winmm)
-set_target_properties(Collection-R PROPERTIES LINKER_LANGUAGE CXX)
-target_link_options(Collection-R PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:collection_entry /MANIFEST:NO "/MAP:${CMAKE_BINARY_DIR}/Collection-R.map")
+target_include_directories(Athena-R PRIVATE "${RECOMP_ROOT}/menu" ${port_includes})
+target_compile_options(Athena-R PRIVATE ${port_options} $<$<COMPILE_LANGUAGE:CXX>:/Zc:tlsGuards->)
+target_link_libraries(Athena-R PRIVATE ps3recomp_runtime dbghelp user32 gdi32 winmm)
+set_target_properties(Athena-R PROPERTIES LINKER_LANGUAGE CXX)
+target_link_options(Athena-R PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:athena_entry /MANIFEST:NO "/MAP:${CMAKE_BINARY_DIR}/Athena-R.map")
 
 # ---------------------------------------------------------------------------
 # The lifted SPU code, compiled once for the three DLLs
@@ -97,14 +97,14 @@ set(PS3RECOMP_SPU_MERGE_CHUNKS ON)
 ps3recomp_generate_spu("${CMAKE_CURRENT_BINARY_DIR}/generated_spu" ${PORT_SPU_INPUTS})
 file(GLOB WWS_PM_SOURCES CONFIGURE_DEPENDS "${SPU_ROOT}/wwspm/*.c")
 if(NOT WWS_PM_SOURCES)
-    message(FATAL_ERROR "No ${SPU_ROOT}/wwspm: python scripts/collection.py lift")
+    message(FATAL_ERROR "No ${SPU_ROOT}/wwspm: python scripts/athena.py lift")
 endif()
 set(spu_defs SPU_USE_DISPATCH_MT SPU_INLINE_MFC_PARAMS PS3_GAME_MODULE SPU_LS_NO_DIAG SPU_FLOAT_RZ_ONLY)
 set(spu_options -w -O2 -msse4.1 -mavx2 -mfma -ffp-contract=off /GS-)
-add_library(collection_spu OBJECT ${SPU_GENERATED_SOURCES} ${WWS_PM_SOURCES})
-target_include_directories(collection_spu PRIVATE ${port_includes})
-target_compile_definitions(collection_spu PRIVATE ${spu_defs})
-target_compile_options(collection_spu PRIVATE ${port_options} ${spu_options})
+add_library(athena_spu OBJECT ${SPU_GENERATED_SOURCES} ${WWS_PM_SOURCES})
+target_include_directories(athena_spu PRIVATE ${port_includes})
+target_compile_definitions(athena_spu PRIVATE ${spu_defs})
+target_compile_options(athena_spu PRIVATE ${port_options} ${spu_options})
 
 # ---------------------------------------------------------------------------
 # The game's code
@@ -115,13 +115,13 @@ target_compile_options(collection_spu PRIVATE ${port_options} ${spu_options})
 foreach(program IN LISTS PROGRAMS)
     file(GLOB sources CONFIGURE_DEPENDS "${RECOMP_ROOT}/${program}/*.cpp")
     if(NOT sources)
-        message(FATAL_ERROR "No lifted code in ${RECOMP_ROOT}/${program}: python scripts/collection.py lift")
+        message(FATAL_ERROR "No lifted code in ${RECOMP_ROOT}/${program}: python scripts/athena.py lift")
     endif()
     list(LENGTH sources count)
-    message(STATUS "collection_${program}: ${count} lifted files")
-    set(target collection_${program})
+    message(STATUS "athena_${program}: ${count} lifted files")
+    set(target athena_${program})
     add_library(${target} SHARED port/game_module.c "${SPU_ROOT}/${program}/job_regions.c" ${sources}
-                $<TARGET_OBJECTS:collection_spu>)
+                $<TARGET_OBJECTS:athena_spu>)
     target_include_directories(${target} PRIVATE "${RECOMP_ROOT}/${program}" ${port_includes})
     target_compile_options(${target} PRIVATE ${port_options} -w /bigobj /GS- /clang:-ffp-contract=off /clang:-mfma
                            $<$<COMPILE_LANGUAGE:CXX>:/Zc:tlsGuards->)

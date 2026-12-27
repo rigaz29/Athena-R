@@ -1,4 +1,4 @@
-# Collection-R
+# Athena-R
 
 A PC port of *God of War Collection* (PS3, BCUS98229): *God of War* and *God of War II*, by static recompilation on
 [ps3recomp](https://github.com/rigaz29/ps3recomp). Early work: [docs/PROGRESS.md](docs/PROGRESS.md) has what runs.
@@ -17,13 +17,13 @@ executables.
 ```
 git submodule update --init
 pip install -r ps3recomp/requirements.txt
-python scripts/collection.py setup --iso "<your disc image>.iso" --pkg "<the update>.pkg" --rpcs3 "<rpcs3.exe>"
-python scripts/collection.py decrypt
-python scripts/collection.py doctor
-python scripts/collection.py analyze
-python scripts/collection.py lift
-python scripts/collection.py build
-python scripts/collection.py run gow1
+python scripts/athena.py setup --iso "<your disc image>.iso" --pkg "<the update>.pkg" --rpcs3 "<rpcs3.exe>"
+python scripts/athena.py decrypt
+python scripts/athena.py doctor
+python scripts/athena.py analyze
+python scripts/athena.py lift
+python scripts/athena.py build
+python scripts/athena.py run gow1
 ```
 
 The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`. `run menu`, `run gow1`

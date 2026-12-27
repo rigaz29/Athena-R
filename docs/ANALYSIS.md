@@ -13,7 +13,7 @@ of the same three (`GAMESEL.self`, `GOW1.self`, `GOW2.self`) and a small `EBOOT.
 | gow1 | `GOW1.self` | 12,902 | 0x475E00 | 0x4DA9D8 | 0x4BC700 |
 | gow2 | `GOW2.self` | 13,011 | 0x4BAF58 | 0x519580 | 0x4FEE00 |
 
-All three are linked at 0x10000. Hashes are in `scripts/collection.py`, PROGRAMS.
+All three are linked at 0x10000. Hashes are in `scripts/athena.py`, PROGRAMS.
 
 **`GOW1.self` decrypts to the same file, byte for byte, as the EBOOT of the PSN release NPUA80490 1.01.** What is known about that one
 (addresses, hooks, fixes) holds here. The program looks at how it was started: as a PSN title it opens
@@ -22,7 +22,7 @@ All three are linked at 0x10000. Hashes are in `scripts/collection.py`, PROGRAMS
 ## Decrypting
 
 `EBOOT.BIN` needs no key of its own. The two games have a free license: the menu gives the key that opens them to
-`sceNpDrmProcessExitSpawn2` (called at 0x1AA50, the key at `MENU_KEY_AT`). `collection.py decrypt` reads it from the player's own
+`sceNpDrmProcessExitSpawn2` (called at 0x1AA50, the key at `MENU_KEY_AT`). `athena.py decrypt` reads it from the player's own
 menu each time and hands it to RPCS3 on its standard input. It is never stored, and `check_repo.py` turns away a file that holds it.
 
 ## Imports

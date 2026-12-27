@@ -18,18 +18,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = os.path.join(ROOT, "gamedata", "rpcs3cmp")
 os.environ["SHOT_EXE"] = "rpcs3.exe"
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "scripts")]
-import collection  # noqa: E402
+import athena  # noqa: E402
 import window_shot as w  # noqa: E402
 
 
 def main():
     seconds, out, events = float(sys.argv[1]), sys.argv[2], [e.split(":") for e in sys.argv[3].split(",") if e]
-    boot = os.path.join(os.path.realpath(collection.disc()), "USRDIR", "EBOOT.BIN")
+    boot = os.path.join(os.path.realpath(athena.disc()), "USRDIR", "EBOOT.BIN")
     if not os.path.isdir(os.path.join(HOME, "config")):
         sys.exit("no " + HOME)
     os.makedirs(out, exist_ok=True)
     w.u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
-    p = subprocess.Popen([collection.find_rpcs3(), "--no-gui", boot], env=dict(os.environ, RPCS3_CONFIG_DIR=HOME + os.sep), cwd=HOME)
+    p = subprocess.Popen([athena.find_rpcs3(), "--no-gui", boot], env=dict(os.environ, RPCS3_CONFIG_DIR=HOME + os.sep), cwd=HOME)
     os.environ["SHOT_PID"] = str(p.pid)
     t0 = time.monotonic()
     for e in events:

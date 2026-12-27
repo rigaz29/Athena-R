@@ -33,7 +33,7 @@ def main():
 
     def name(m):
         mod = os.path.splitext(m[1])[0]
-        if mod.lower().startswith("collection"):
+        if mod.lower().startswith("athena"):
             if mod not in maps:
                 maps[mod] = load(mod)
             i = bisect.bisect_right(maps[mod], (int(m[2], 16), "\x7f")) - 1

@@ -1,5 +1,5 @@
 /*
- * Collection-R -- diagnostics, each switched on by a variable (diag.h)
+ * Athena-R -- diagnostics, each switched on by a variable (diag.h)
  */
 #include "ppu_recomp.h"
 #include "win32_compat.h"
@@ -8,9 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <tlhelp32.h>  /* the threads of this process: COLLECTION_HWATCH */
+#include <tlhelp32.h>  /* the threads of this process: ATHENA_HWATCH */
 
-/* COLLECTION_WATCHDOG="10,30,50": at each of those seconds after start, print which
+/* ATHENA_WATCHDOG="10,30,50": at each of those seconds after start, print which
  * HLE call every guest thread is inside and each thread's last direct-call lr.
  * A thread parked in sys_lwcond_wait or a semaphore shows up here and nowhere
  * else, since those waits don't log. */
@@ -18,7 +18,7 @@ extern "C" const char* g_hle_inflight[64];
 extern "C" void ppu_report_guest_lrs(void);
 extern "C" uint32_t vm_read32(uint64_t a);
 
-/* COLLECTION_PEEK="ea[,ea...]": with the watchdog, also dump 0x80 bytes at each
+/* ATHENA_PEEK="ea[,ea...]": with the watchdog, also dump 0x80 bytes at each
  * address (hex), e.g. a queue or lock line a thread is spinning on. "*ea" is
  * what the pointer there points to, "**ea" one further. ea may start with a
  * register and have an offset, "*r30+c": those are printed where a store into
@@ -53,7 +53,7 @@ static void peek_diag(const char* list, const ppu_context* ctx)
 }
 
 extern "C" void (*g_ppu_null_store_hook)(const ppu_context*);
-static void null_store_peek(const ppu_context* ctx) { peek_diag(getenv("COLLECTION_PEEK"), ctx); }
+static void null_store_peek(const ppu_context* ctx) { peek_diag(getenv("ATHENA_PEEK"), ctx); }
 
 static DWORD WINAPI hang_watchdog(LPVOID arg)
 {
@@ -67,16 +67,16 @@ static DWORD WINAPI hang_watchdog(LPVOID arg)
             if (g_hle_inflight[t])
                 fprintf(stderr, "[WATCHDOG]   guest-tid %-3u inside %s\n", t, g_hle_inflight[t]);
         ppu_report_guest_lrs();
-        if (const char* pk = getenv("COLLECTION_PEEK")) peek_diag(pk, NULL);
+        if (const char* pk = getenv("ATHENA_PEEK")) peek_diag(pk, NULL);
         while (*p && *p != ',') p++;
         if (*p == ',') p++;
     }
     return 0;
 }
 
-/* COLLECTION_HWATCH=<hex ea>: every store into the four bytes there, whoever makes it (lifted code, a worker running SPU
+/* ATHENA_HWATCH=<hex ea>: every store into the four bytes there, whoever makes it (lifted code, a worker running SPU
  * code, the libraries), by the processor's own watchpoint. Needs no build of its own, and costs nothing in between.
- * COLLECTION_HWATCH_FROM=<seconds> arms it later: a heap address belongs to many things in turn. COLLECTION_HWATCH_READS=1: loads
+ * ATHENA_HWATCH_FROM=<seconds> arms it later: a heap address belongs to many things in turn. ATHENA_HWATCH_READS=1: loads
  * from there too. */
 extern "C" uint32_t ppu_prof_resolve_host(void* ra);
 extern "C" PPU_THREAD_LOCAL ppu_context* g_active_ctx;
@@ -85,9 +85,9 @@ static volatile uint32_t s_hwatch_seen;     /* the value after the last store th
 static ppu_context* volatile s_hwatch_ctx;
 static volatile DWORD s_hwatch_tid;
 
-/* COLLECTION_HBREAK=<hex ea>[,...]: up to four guest functions; each call of one is logged with its arguments, the strings
- * among them and who called, by the processor's breakpoints. COLLECTION_HBREAK_MAX lines for each (40), then a count of
- * calls every COLLECTION_HBREAK_MAX * 25. COLLECTION_HWATCH_FROM delays it too. Not with COLLECTION_HWATCH. */
+/* ATHENA_HBREAK=<hex ea>[,...]: up to four guest functions; each call of one is logged with its arguments, the strings
+ * among them and who called, by the processor's breakpoints. ATHENA_HBREAK_MAX lines for each (40), then a count of
+ * calls every ATHENA_HBREAK_MAX * 25. ATHENA_HWATCH_FROM delays it too. Not with ATHENA_HWATCH. */
 extern "C" void* ppu_host_function(uint32_t a);
 static uint32_t s_hbreak[4];
 static int s_hbreak_n;
@@ -96,7 +96,7 @@ static void hbreak_hit(int i)
 {
     static volatile LONG hits[4];
     static long max;
-    if (!max) { const char* e = getenv("COLLECTION_HBREAK_MAX"); max = e && atol(e) > 0 ? atol(e) : 40; }
+    if (!max) { const char* e = getenv("ATHENA_HBREAK_MAX"); max = e && atol(e) > 0 ? atol(e) : 40; }
     const long n = InterlockedIncrement(&hits[i]);
     if (n > max) {
         if (n % (max * 25) == 0) fprintf(stderr, "[HBREAK] %08X: %ld calls\n", s_hbreak[i], n);
@@ -170,7 +170,7 @@ static void hwatch_set(CONTEXT* c)
         }
     } else {
         c->Dr0 = (DWORD64)(vm_base + s_hwatch_ea);
-        static const int reads = getenv("COLLECTION_HWATCH_READS") != NULL;
+        static const int reads = getenv("ATHENA_HWATCH_READS") != NULL;
         c->Dr7 = (c->Dr7 & ~0xF0003ull) | 1 | ((reads ? 0xFull : 0xDull) << 16);   /* on, for stores, four bytes */
     }
 }
@@ -218,7 +218,7 @@ static DWORD WINAPI hwatch_poll(LPVOID)
 
 static DWORD WINAPI hwatch_arm(LPVOID)
 {
-    if (const char* from = getenv("COLLECTION_HWATCH_FROM")) Sleep((DWORD)(atof(from) * 1000));
+    if (const char* from = getenv("ATHENA_HWATCH_FROM")) Sleep((DWORD)(atof(from) * 1000));
     AddVectoredExceptionHandler(1, hwatch_hit);
     s_hwatch_on = 1;
     if (!s_hbreak_n) CreateThread(NULL, 0, hwatch_poll, NULL, 0, NULL);
@@ -249,20 +249,20 @@ static DWORD WINAPI hwatch_arm(LPVOID)
     }
 }
 
-extern "C" void collection_diag_start(void)
+extern "C" void athena_diag_start(void)
 {
-    if (const char* w = getenv("COLLECTION_HBREAK")) {
+    if (const char* w = getenv("ATHENA_HBREAK")) {
         for (char* q = (char*)w; *q && s_hbreak_n < 4; q += *q == ',') {
             const uint32_t a = (uint32_t)strtoul(q, &q, 16);
             if (a) s_hbreak[s_hbreak_n++] = a;
             else break;
         }
         if (s_hbreak_n) CreateThread(NULL, 0, hwatch_arm, NULL, 0, NULL);
-    } else if (const char* w = getenv("COLLECTION_HWATCH")) {
+    } else if (const char* w = getenv("ATHENA_HWATCH")) {
         s_hwatch_ea = (uint32_t)strtoul(w, NULL, 16);
         CreateThread(NULL, 0, hwatch_arm, NULL, 0, NULL);
     }
-    if (getenv("COLLECTION_PEEK")) g_ppu_null_store_hook = null_store_peek;
-    if (const char* wd = getenv("COLLECTION_WATCHDOG"))
+    if (getenv("ATHENA_PEEK")) g_ppu_null_store_hook = null_store_peek;
+    if (const char* wd = getenv("ATHENA_WATCHDOG"))
         CreateThread(NULL, 0, hang_watchdog, (LPVOID)wd, 0, NULL);
 }

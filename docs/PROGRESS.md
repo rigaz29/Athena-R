@@ -15,7 +15,7 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | Bonus Content | the original's notice: its videos (`PS3_CONTENT/VIDEODIR`, MP4) are opened from the XMB | - | - |
 | Sound | not listened to: automated runs are muted | the same | the same |
 
-`python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
+`python scripts/athena.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
 frame rate with `scripts/check_baseline.json`. The contact sheet it leaves in `logs/` is for the eye: the first
 baseline of God of War was of a picture without its fog. What was compared with RPCS3 is below.
 

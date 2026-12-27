@@ -1,5 +1,5 @@
 /*
- * Collection-R -- the PPU end of the SPURS lock-free queues
+ * Athena-R -- the PPU end of the SPURS lock-free queues
  *
  * Three queues in God of War, all with an SPU task of the game's at the other end:
  *
@@ -63,7 +63,7 @@ int64_t  sys_event_port_connect_local(ppu_context* ctx);
 int32_t  cellSpursAttachLv2EventQueue(void* spurs, uint32_t queue, uint8_t* port, int32_t isDynamic);
 int32_t  cellSpursCreateTasksetWithAttribute(void* spurs, void* taskset, const void* attr);
 void     spu_taskset_signal_task(uint32_t taskset_ea, uint32_t taskId);
-void     collection_lfqueue_register(void);
+void     athena_lfqueue_register(void);
 }
 
 /* The firmware's codes: cellSync's (0x804101xx) and cellSpurs task's (0x804109xx). */
@@ -692,7 +692,7 @@ static void lfqueue_size(ppu_context* c)
     c->gpr[3] = 0;
 }
 
-extern "C" void collection_lfqueue_register(void)
+extern "C" void athena_lfqueue_register(void)
 {
     ps3_hle_register_ctx(0xC10931CBu, "cellSpursCreateTasksetWithAttribute(port)", create_taskset_with_attribute);
     ps3_hle_register_ctx(0x011EE38Bu, "_cellSpursLFQueueInitialize(port)", lfqueue_initialize);

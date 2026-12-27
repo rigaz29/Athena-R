@@ -1,5 +1,5 @@
 /*
- * Collection-R -- the CPU check
+ * Athena-R -- the CPU check
  *
  * The game's code is built for AVX2 and FMA3, and some of it runs in constructors, so this is the exe's entry point: it
  * comes ahead of the C runtime. A CPU without them gets a message instead of an illegal instruction.
@@ -24,16 +24,16 @@ static int cpu_ok(void)
     return r[1] >> 5 & 1;                                 /* AVX2 */
 }
 
-int collection_entry(void* peb)
+int athena_entry(void* peb)
 {
     if (!cpu_ok() && GetEnvironmentVariableW(L"RECOMPLAUNCHER", NULL, 0)) {   /* it shows what is printed, or the exit code's text */
-        static const char why[] = "Collection-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.\n";
+        static const char why[] = "Athena-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.\n";
         DWORD n;
         WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), why, sizeof why - 1, &n, NULL);
         ExitProcess(22);
     }
     if (!cpu_ok()) {
-        MessageBoxW(NULL, L"Collection-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.", L"Collection-R",
+        MessageBoxW(NULL, L"Athena-R needs a CPU with AVX2 and FMA3, and this PC's does not have them.", L"Athena-R",
                     MB_OK | MB_ICONERROR);
         ExitProcess(1);
     }

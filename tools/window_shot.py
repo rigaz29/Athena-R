@@ -4,7 +4,7 @@
     python tools/window_shot.py <folder> [seconds ...]     default: one, now
 
 Waits until each of the given seconds after its start, and writes <folder>/shot-<seconds>.png. With two copies running, SHOT_TITLE names
-the one to look at by a part of its window title, or SHOT_PID by its process id (collection.py run prints it). SHOT_EXE=rpcs3.exe looks at RPCS3 instead. Pictures of the game stay out of the repository (scripts/check_repo.py).
+the one to look at by a part of its window title, or SHOT_PID by its process id (athena.py run prints it). SHOT_EXE=rpcs3.exe looks at RPCS3 instead. Pictures of the game stay out of the repository (scripts/check_repo.py).
 """
 import ctypes
 import os
@@ -39,7 +39,7 @@ def port_window():
         if h:
             buf, n = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
             if u.IsWindowVisible(hwnd) and k.QueryFullProcessImageNameW(wintypes.HANDLE(h), 0, buf, ctypes.byref(n)) and \
-                    os.path.basename(buf.value).lower() == os.environ.get("SHOT_EXE", "collection-r.exe"):
+                    os.path.basename(buf.value).lower() == os.environ.get("SHOT_EXE", "athena-r.exe"):
                 r = wintypes.RECT()
                 u.GetClientRect(hwnd, ctypes.byref(r))
                 name = ctypes.create_unicode_buffer(256)
