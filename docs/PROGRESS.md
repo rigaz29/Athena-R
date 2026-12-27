@@ -17,7 +17,7 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 
 `python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
 frame rate with `scripts/check_baseline.json`. The contact sheet it leaves in `logs/` is for the eye: the first
-baseline of God of War was of a picture without its fog. Neither game has been compared with RPCS3 side by side yet.
+baseline of God of War was of a picture without its fog. Only God of War has been compared with RPCS3 so far, in two scenes (below).
 
 ## Known
 
