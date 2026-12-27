@@ -10,7 +10,7 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | First fight | - | yes, 59.9 pictures a second | yes, 59.9 pictures a second |
 | The picture, by eye | right | right | right |
 | Trophy set | - | loads | loads |
-| Save and load | - | not tried here | not tried |
+| Save and load | - | works, played by hand (2026-12-27) | not tried |
 | Sound | not listened to: automated runs are muted | the same | the same |
 
 `python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
