@@ -8,16 +8,16 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | Starts | yes, and starts either game | yes, as the disc's update | yes, as the disc's update |
 | Movies | the three logos | the opening one, 30 a second | the opening ones, 30 a second |
 | First fight | - | yes, 59.9 pictures a second | yes, 59.9 pictures a second |
-| The picture, by eye | right | right | right |
+| The picture | right, by eye | as in RPCS3 or better (below) | as in RPCS3 or better (below) |
 | Trophy set | - | loads | loads |
-| Save and load | - | works, played by hand (2026-12-27) | not tried |
+| Save and load | - | works, played by hand (2026-12-27) | saved by hand (2026-12-27), loads here and in RPCS3 |
 | Credits | play to the end and return to the menu, or leave with Circle | - | - |
 | Bonus Content | the original's notice: its videos (`PS3_CONTENT/VIDEODIR`, MP4) are opened from the XMB | - | - |
 | Sound | not listened to: automated runs are muted | the same | the same |
 
 `python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
 frame rate with `scripts/check_baseline.json`. The contact sheet it leaves in `logs/` is for the eye: the first
-baseline of God of War was of a picture without its fog. Only God of War has been compared with RPCS3 so far, in two scenes (below).
+baseline of God of War was of a picture without its fog. What was compared with RPCS3 is below.
 
 ## Known
 
@@ -61,6 +61,12 @@ other modes leave draws out while they compile) and the monitor on.
 - God of War, the opening on the cliff: RPCS3 covers the sky with fog, all but a patch. Ours is right: the resolve pass gives what
   is at the far depth or beyond (`depth >= constant`) a fog of its own, and RPCS3 on an AMD GPU, with no 24-bit depth format,
   presumably comes out a little under it.
-- The wet deck's shine there comes and goes every 4.0 seconds in ours. The two RPCS3 pictures were 8 seconds apart, so they show one
-  moment of it, and match ours at its brightest. Its other moments are not compared yet.
-- Not yet: the fights, God of War II, the sound.
+- The wet deck's shine there comes and goes every 4.0 seconds in both, through the same steps.
+- The "Loading" screen of both games: black here, the last menu's picture in RPCS3. Black is right: the frame starts with the
+  game's own clear of the colour to 0, and its resolve pass copies that.
+- The first fight of God of War: the same, but for RPCS3's sky, burnt out to white.
+- God of War II, the first save point (a save made here): the same, but for white specks in RPCS3's windows and along a stair, which
+  look like the sky's fog again.
+- God of War II, the first fight, 16 pictures here and 15 there: the mean colours of windows, wall, floor and health bar differ by less
+  than each side's own change from picture to picture. No second Kratos.
+- Not yet: later levels, the movies side by side, the sound.
