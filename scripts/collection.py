@@ -759,7 +759,12 @@ def cmd_check(args):
     c = CHECKS[args.program]
     out = os.path.join(LOGS, "check-%s-%s" % (args.program, datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
     os.makedirs(out)
-    args.env = ["PS3_MUTE=1", "GCM_FLIPCOUNT=1", "PAD_SCRIPT=" + c["pad"], "CELLMARK_DUMP=24", "CELLMARK_DUMP_SKIP=60",
+    # A hard disk of its own with no saves: the buttons pressed here must not reach the player's, and a save changes the menu.
+    hdd0 = os.path.join(LOGS, "check-hdd0-" + args.program)
+    shutil.rmtree(hdd0, ignore_errors=True)
+    shutil.copytree(os.path.join(HDD0, "game"), os.path.join(hdd0, "game"))
+    os.makedirs(os.path.join(hdd0, "home", "00000001", "savedata"))
+    args.env = ["PS3_HDD0_ROOT=" + hdd0, "PS3_MUTE=1", "GCM_FLIPCOUNT=1", "PAD_SCRIPT=" + c["pad"], "CELLMARK_DUMP=24", "CELLMARK_DUMP_SKIP=60",
                 "CELLMARK_DUMP_EVERY=50", "CELLMARK_DUMP_MINDRAWS=400", "CELLMARK_DUMP_DIR=" + out] + args.env
     args.seconds, args.verbose, args.extra = args.seconds or c["seconds"], False, []
     cmd_run(args)

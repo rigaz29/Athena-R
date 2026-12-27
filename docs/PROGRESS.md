@@ -35,3 +35,6 @@ baseline of God of War was of a picture without its fog. Neither game has been c
   a capture (`RSX_CAP_MEM`): the game set textures no draw was recorded with.
 - **Some frames of God of War II's fights were black.** Its sparks are lines, which the backend recorded as flat 2D on the display, so
   a flip showed the batch before its frame was done. Lines now go through the game's vertex program like triangles.
+- **God of War II showed a second, blurred Kratos beside the first, and streaks along the bottom.** Its viewports are half a pixel
+  off their rectangle (VIEWPORT_OFFSET 152.5 for a width of 304), which the backend left out: each of the glow's 17 blur passes moved
+  the picture by half a texel. The offset is now part of the draw (`vpd=` in a capture's manifest; `VP_SUBPIXEL=0` leaves it out).
