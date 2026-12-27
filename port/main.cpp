@@ -20,6 +20,7 @@
 #include "diag.h"
 #include "version.h"
 #include "back_to_menu.h"
+#include "shader_build.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -395,7 +396,8 @@ static void load_settings(void)
     }
     ps3_settings_load(path);
     ps3_settings_default("display", "window_size", "1280x720");
-    /* A draw whose shader is still being built waits for it: left out, things blink away the first time they are lit. */
+    /* A draw whose shader is still being built waits for it: left out, things blink away the first time they are lit.
+     * Nearly none has to: they are built before the first start (shader_build.cpp). */
     ps3_settings_default("graphics", "shader_wait", "full");
     if (!strcmp(ps3_settings_str("graphics", "shader_wait", "D3D12_SHADER_WAIT", "off"), "full"))
         env_default("D3D12_ASYNC_WAIT_MS", "2000");     /* the blended ones too */
@@ -444,6 +446,7 @@ int main(int argc, char** argv)
 {
     const char* elf = NULL;
     const char* game = "menu";
+    const bool build_shaders = argc > 1 && !strcmp(argv[1], "--build-shaders");   /* athena_shaders_ready's */
     bool from_game = false;             /* the menu, come back to: back_to_menu.cpp */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--from-game")) from_game = true;
@@ -464,12 +467,14 @@ int main(int argc, char** argv)
     }
     load_settings();
     title_environment(program);
+    if (build_shaders) return athena_build_shaders(getenv("ATHENA_ELF_DIR"));
     if (program) athena_back_start();
     else if (from_game) athena_menu_skip_logos();
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Athena-R %s: %s ===\n", ATHENA_VERSION, game);
     pc_line();
+    athena_shaders_ready();
 
     if (!game_module_load(game)) return 1;
     if (!alloc_guest_vm()) {

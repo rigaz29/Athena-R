@@ -263,7 +263,8 @@ def mount(iso):
     rc, out, err = powershell(
         "$ErrorActionPreference='Stop'; $p='%s'; if (-not (Get-DiskImage -ImagePath $p).Attached) "
         "{ Mount-DiskImage -ImagePath $p -Access ReadOnly | Out-Null }; "
-        "(Get-DiskImage -ImagePath $p | Get-Volume).DriveLetter" % q)
+        "for ($i = 0; $i -lt 20; $i++) { $l = (Get-DiskImage -ImagePath $p | Get-Volume).DriveLetter; if ($l) { break }; "
+        "Start-Sleep -Milliseconds 250 }; $l" % q)   # the letter is not always told at the first asking
     if rc or not re.fullmatch(r"[A-Z]", out):
         die("could not mount %s: %s" % (iso, err or out))
     return out + ":\\"

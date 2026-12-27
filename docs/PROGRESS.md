@@ -21,6 +21,9 @@ baseline of God of War was of a picture without its fog. What was compared with 
 
 ## Known
 
+- The shaders are built before the first start (`port/shader_build.cpp`): 83 vertex and 57 fragment programs for all three
+  programs, two seconds, again only for a new build or graphics driver. The games keep them in their ELFs as gzip files of effects
+  (`gowshader.cfx`, 776 combinations of its switches, 55 different programs). `ATHENA_SHADER_BUILD=0` leaves it out.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own

@@ -75,7 +75,7 @@ add_executable(Athena-R
     port/stall_log.cpp
     port/stubs.cpp
     port/lfqueue.cpp
-    port/back_to_menu.cpp port/picture.cpp
+    port/back_to_menu.cpp port/picture.cpp port/shader_build.cpp
     port/cpu_check.c
     port/game_module_host.c
     port/app.rc
