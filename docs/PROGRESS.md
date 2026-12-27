@@ -61,4 +61,6 @@ other modes leave draws out while they compile) and the monitor on.
 - God of War, the opening on the cliff: RPCS3 covers the sky with fog, all but a patch. Ours is right: the resolve pass gives what
   is at the far depth or beyond (`depth >= constant`) a fog of its own, and RPCS3 on an AMD GPU, with no 24-bit depth format,
   presumably comes out a little under it.
-- Not yet: the shine of the wet deck over time (ours comes and goes every 4 seconds), the fights, God of War II, the sound.
+- The wet deck's shine there comes and goes every 4.0 seconds in ours. The two RPCS3 pictures were 8 seconds apart, so they show one
+  moment of it, and match ours at its brightest. Its other moments are not compared yet.
+- Not yet: the fights, God of War II, the sound.
