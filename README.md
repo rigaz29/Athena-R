@@ -29,6 +29,9 @@ python scripts/collection.py run gow1
 The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`. `run menu`, `run gow1`
 and `run gow2` start the three programs.
 
+In a game, Select and Start held together for a second, or Esc, ask whether to go back to the Collection's menu. In the menu
+they close the program.
+
 ## Legal
 
 A fan project, not affiliated with or endorsed by Sony Interactive Entertainment, Santa Monica Studio or Bluepoint Games.

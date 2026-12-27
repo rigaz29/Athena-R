@@ -42,6 +42,8 @@ static void guest_string(uint32_t ea, char* out, size_t n)
  * collection.py run sets COLLECTION_SUPERVISED and does that itself, on the exit code: the run stays one process at a time
  * to it, in one log. */
 
+extern "C" void collection_start_program(int program);
+
 /* arg: the register the path is in; argv, envp, data, size, priority and flags follow. */
 static void spawn(ppu_context* ctx, int arg)
 {
@@ -66,6 +68,12 @@ static void spawn(ppu_context* ctx, int arg)
         fflush(stderr);
         TerminateProcess(GetCurrentProcess(), 1);
     }
+    collection_start_program(program);
+}
+
+/* Ends this program and starts another of the three; does not return. */
+extern "C" void collection_start_program(int program)
+{
     fflush(stdout);
     fflush(stderr);
     if (getenv("COLLECTION_SUPERVISED")) TerminateProcess(GetCurrentProcess(), EXIT_SPAWN + (unsigned)program);

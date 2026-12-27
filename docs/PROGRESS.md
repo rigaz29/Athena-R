@@ -23,7 +23,8 @@ baseline of God of War was of a picture without its fog. Neither game has been c
 
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
-- Neither game imports a way back to the menu: on a PS3 they are left through the XMB.
+- Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
+  (`port/back_to_menu.cpp`): a question that holds the game still, but not a movie. The menu then starts from its logos.
 
 ## Found on the way
 

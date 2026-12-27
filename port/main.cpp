@@ -19,6 +19,7 @@
 #include "stall_log.h"
 #include "diag.h"
 #include "version.h"
+#include "back_to_menu.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -80,6 +81,9 @@ int      cellGcm_take_flip_pending(void);
 void     cellGcm_rsx_process_fifo(void);      /* drain get -> put */
 unsigned cellGcm_flip_request_count(void);
 void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
+int      cellVdec_playing(void);              /* a movie runs */
+void     ps3_audio_quiet(int on);
+void     ps3_pad_filter_read(void);
 }
 
 /* ---------------------------------------------------------------------------
@@ -200,8 +204,32 @@ static DWORD WINAPI frame_clock(LPVOID program)
      * flip_min_us. Nothing drains while it waits, so the frame presented when it is
      * released is still exactly that frame. */
     int held = 0;
+    /* The question of back_to_menu.cpp holds the title still: at its next flip, which is not completed until it is
+     * answered. The picture is presented again meanwhile, for the question on it; there are no vblanks and no sound.
+     * A movie runs on a clock of its own and is let be. */
+    bool paused = false;
+    ULONGLONG paused_shown = 0;
 
     for (;;) {
+        const bool hold = collection_back_asking() && !cellVdec_playing();
+        if (hold && held && rsx_ok) {
+            if (!paused) ps3_audio_quiet(1);
+            paused = true;
+            if (clock_us() - paused_shown >= flip_min_us) {
+                paused_shown = clock_us();
+                ps3_pad_filter_read();   /* the title reads no pad now */
+                present_guest_frame();
+            }
+            rsx_window_check();
+            Sleep(1);
+            continue;
+        }
+        if (paused) {
+            paused = false;
+            ps3_audio_quiet(0);
+            beat0 = clock_us();
+            beats = 0;
+        }
         /* The title publishes a frame's commands at its flip and then waits
          * for the drain. Nothing kicks this wait when `put` moves, so every
          * millisecond of it is a millisecond the frame starts late: at 4 ms
@@ -222,7 +250,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
             cellGcmTickVBlank();
             /* Not within a period of the last flip: the beat could complete a
              * second one right after one the drain had just completed. */
-            const bool flip_ok = (!flip_on_reach || clock_us() - last_flip_us >= flip_min_us);
+            const bool flip_ok = !hold && (!flip_on_reach || clock_us() - last_flip_us >= flip_min_us);
             if (flip_ok) cellGcmTickFlip();
             /* Present a pending flip BEFORE draining any further. The flip
              * fires at a get==put frame boundary on the guest thread, so the
@@ -274,7 +302,7 @@ static DWORD WINAPI frame_clock(LPVOID program)
                 cellGcm_rsx_process_fifo();
                 held = cellGcm_take_flip_pending();
             }
-            if (held && clock_us() - last_flip_us >= flip_min_us) {
+            if (held && !hold && clock_us() - last_flip_us >= flip_min_us) {
                 held = 0;
                 last_flip_us = clock_us();
                 cellGcmTickFlip();
@@ -433,6 +461,7 @@ int main(int argc, char** argv)
     }
     load_settings();
     title_environment(program);
+    if (program) collection_back_start();
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */
     setvbuf(stdout, NULL, _IONBF, 0);   /* no print is lost on a kill */
     printf("=== Collection-R %s: %s ===\n", COLLECTION_VERSION, game);
