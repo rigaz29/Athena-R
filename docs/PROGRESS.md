@@ -11,6 +11,8 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | The picture, by eye | right | right | right |
 | Trophy set | - | loads | loads |
 | Save and load | - | works, played by hand (2026-12-27) | not tried |
+| Credits | play to the end and return to the menu, or leave with Circle | - | - |
+| Bonus Content | the original's notice: its videos (`PS3_CONTENT/VIDEODIR`, MP4) are opened from the XMB | - | - |
 | Sound | not listened to: automated runs are muted | the same | the same |
 
 `python scripts/collection.py check gow1` (or `gow2`) runs a game to its first fight and compares the picture's brightness and the
