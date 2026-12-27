@@ -49,6 +49,10 @@ baseline of God of War was of a picture without its fog. What was compared with 
   `port/picture.cpp` changes the games' table of display modes and they draw at 1280x720. `display.tv_border = on`
   (`TV_BORDER=1`) is the console's picture, for comparing.
 - **The load screen said January 1, 1970.** The times of a save's files were never filled in on Windows.
+- **A plain brown picture for a moment in God of War II's second room**, with Kratos near the camera. The camera passed through
+  something close by, and its surface covered the screen. What lies before the near plane is clipped on a PS3: the system starts
+  ZMIN_MAX_CONTROL at 1, neither game writes it, and the runtime started it at 0, a clamp. It starts at 1 now. The same walk gave
+  9 such pictures before and none after. `RSX_DEPTH_CLIP=0` is the old way.
 
 ## Compared with RPCS3
 
