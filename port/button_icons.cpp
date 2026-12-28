@@ -210,13 +210,93 @@ void body(gp::Graphics& g, const gp::GraphicsPath& p, float rim)
     g.DrawPath(&pen, &p);
 }
 
-void disc(gp::Graphics& g, float cx, float cy, float r)
+/* A moulded part of a controller: its body with a light edge above and a dark one below. */
+void shell(gp::Graphics& g, const gp::GraphicsPath& p, gp::Color top, gp::Color low)
 {
-    gp::GraphicsPath p;
-    p.AddEllipse(cx - r, cy - r, r * 2, r * 2);
-    body(g, p, r * 0.07f);
-    gp::Pen light(gp::Color(110, 204, 204, 212), r * 0.05f);
-    g.DrawArc(&light, cx - r * 0.88f, cy - r * 0.88f, r * 1.76f, r * 1.76f, 205, 110);
+    gp::RectF b;
+    p.GetBounds(&b);
+    b.Inflate(1, 1);
+    gp::LinearGradientBrush fill(b, top, low, gp::LinearGradientModeVertical);
+    g.FillPath(&fill, &p);
+    const gp::GraphicsState was = g.Save();
+    g.SetClip(&p, gp::CombineModeIntersect);
+    gp::Pen light(gp::Color(120, 222, 222, 230), 2.2f), dark(gp::Color(120, 0, 0, 0), 3);
+    g.TranslateTransform(0, 2);
+    g.DrawPath(&light, &p);
+    g.TranslateTransform(0, -3.4f);
+    g.DrawPath(&dark, &p);
+    g.Restore(was);
+    gp::Pen rim(gp::Color(10, 10, 12), 2.4f);
+    rim.SetLineJoin(gp::LineJoinRound);
+    g.DrawPath(&rim, &p);
+}
+
+void circle(gp::GraphicsPath& p, float r) { p.AddEllipse(-r, -r, r * 2, r * 2); }
+
+/* A face button: the seat it stands in, and its top. Xbox's is a dark dome with a gloss, Nintendo's a matt grey one. */
+void face(gp::Graphics& g, bool xbox)
+{
+    gp::GraphicsPath seat, top;
+    circle(seat, 26);
+    circle(top, 21.5f);
+    gp::SolidBrush black(gp::Color(12, 12, 14));
+    g.FillPath(&black, &seat);
+    gp::LinearGradientBrush ring(gp::RectF(-26, -26, 52, 52), gp::Color(58, 58, 64), gp::Color(150, 150, 160), gp::LinearGradientModeVertical);
+    gp::Pen edge(&ring, 2);
+    g.DrawEllipse(&edge, -23.2f, -23.2f, 46.4f, 46.4f);
+    gp::LinearGradientBrush fill(gp::RectF(-22, -22, 44, 44), xbox ? gp::Color(70, 70, 76) : gp::Color(98, 98, 104),
+                                 xbox ? gp::Color(16, 16, 20) : gp::Color(48, 48, 54), gp::LinearGradientModeVertical);
+    g.FillPath(&fill, &top);
+    if (!xbox) return;
+    const gp::GraphicsState was = g.Save();   /* the light on the dome's upper half */
+    g.SetClip(&top, gp::CombineModeIntersect);
+    gp::LinearGradientBrush gloss(gp::RectF(-18, -21, 36, 23), gp::Color(105, 255, 255, 255), gp::Color(0, 255, 255, 255), gp::LinearGradientModeVertical);
+    g.FillEllipse(&gloss, -17.f, -20.5f, 34.f, 22.f);
+    g.Restore(was);
+}
+
+/* A shoulder button's outline, the left one's; the right one is its mirror picture. */
+Path shoulder(int set, int b)
+{
+    const bool bumper = b == L1 || b == R1;
+    Path p(new gp::GraphicsPath);
+    if (set == XBOX && bumper) {                   /* a bumper: low on the outside, long */
+        p->AddBezier(-47.f, 6.f, -46.f, -11.f, -31.f, -20.f, -10.f, -20.f);
+        p->AddLine(-10.f, -20.f, 40.f, -20.f);
+        p->AddBezier(40.f, -20.f, 45.f, -20.f, 47.f, -18.f, 47.f, -13.f);
+        p->AddLine(47.f, -13.f, 46.f, 11.f);
+        p->AddBezier(46.f, 11.f, 46.f, 16.f, 43.f, 17.f, 39.f, 17.f);
+        p->AddBezier(39.f, 17.f, 10.f, 17.f, -12.f, 18.f, -37.f, 21.f);
+        p->AddBezier(-37.f, 21.f, -45.f, 22.f, -48.f, 17.f, -47.f, 6.f);
+    } else if (set == XBOX) {                      /* a trigger: tall, round above, wider below */
+        p->AddBezier(-33.f, 18.f, -33.f, -8.f, -28.f, -29.f, 2.f, -29.f);
+        p->AddBezier(2.f, -29.f, 20.f, -29.f, 27.f, -22.f, 28.f, -8.f);
+        p->AddLine(28.f, -8.f, 31.f, 17.f);
+        p->AddBezier(31.f, 17.f, 32.f, 23.f, 29.f, 25.f, 24.f, 25.f);
+        p->AddLine(24.f, 25.f, -25.f, 28.f);
+        p->AddBezier(-25.f, 28.f, -31.f, 28.f, -33.f, 25.f, -33.f, 18.f);
+    } else if (bumper) {                           /* Nintendo's: a quarter round on the outside */
+        p->AddBezier(-41.f, 12.f, -41.f, -10.f, -28.f, -20.f, -6.f, -20.f);
+        p->AddLine(-6.f, -20.f, 34.f, -20.f);
+        p->AddBezier(34.f, -20.f, 39.f, -20.f, 41.f, -18.f, 41.f, -13.f);
+        p->AddLine(41.f, -13.f, 41.f, 12.f);
+        p->AddBezier(41.f, 12.f, 41.f, 17.f, 39.f, 19.f, 34.f, 19.f);
+        p->AddLine(34.f, 19.f, -34.f, 19.f);
+        p->AddBezier(-34.f, 19.f, -39.f, 19.f, -41.f, 17.f, -41.f, 12.f);
+    } else {                                       /* and the one under it: a flap, wide above */
+        p->AddBezier(-40.f, -16.f, -40.f, -24.f, -36.f, -27.f, -29.f, -26.f);
+        p->AddBezier(-29.f, -26.f, -8.f, -22.f, 12.f, -22.f, 32.f, -24.f);
+        p->AddBezier(32.f, -24.f, 38.f, -24.f, 41.f, -21.f, 40.f, -15.f);
+        p->AddBezier(40.f, -15.f, 38.f, 10.f, 26.f, 26.f, 6.f, 26.f);
+        p->AddLine(6.f, 26.f, -24.f, 26.f);
+        p->AddBezier(-24.f, 26.f, -33.f, 26.f, -37.f, 22.f, -38.f, 13.f);
+    }
+    p->CloseFigure();
+    if (b >= R1) {
+        gp::Matrix m(-1, 0, 0, 1, 0, 0);
+        p->Transform(&m);
+    }
+    return p;
 }
 
 /* A label's outline, centred on (cx, cy): a letter or a sign at height size, a word made to fit w. */
@@ -358,11 +438,11 @@ void big_letter(gp::Graphics& g, const Label& l, float cx, float cy, float h)
 
 /* ---- the pictures ---- */
 
-/* How a button is shown. Each kind's picture is a piece of the shapes' own space, half_w and half_h around the middle of
- * what it stands in for, DOTS to the unit. */
+/* How a button is shown. Each kind's picture is as large as half_w and half_h around the middle of what it stands in for,
+ * in the shapes' units, DOTS to the unit. */
 enum Look { ON_DISC, SHOULDER, LETTERS, LARGE, LOOKS };
 struct Canvas { float half_w, half_h; };
-const Canvas k_canvas[LOOKS] = { { 38, 32 }, { 42, 27 }, { 60, 27 }, { 48, 48 } };
+const Canvas k_canvas[LOOKS] = { { 46, 33 }, { 56, 34 }, { 60, 27 }, { 50, 48 } };
 const float DOTS = 5.f;
 
 bool shown(int look, int b) { return look == ON_DISC || look == LARGE ? b <= CIRCLE : b > CIRCLE; }
@@ -405,28 +485,43 @@ void draw(gp::Graphics& g, int set, int look, int b)
         if (set == KEYBOARD) {
             if (!on_mouse) {
                 const bool wide = l.text.size() > 1 && !arrow(l.vk) && !key_sign(l.vk);
-                soft_shadow(g, *rounded(wide ? -33.f : -22.f, -20, wide ? 66.f : 44.f, 40, 7), -2.5f, 3, 2.5f);
+                soft_shadow(g, *rounded(wide ? -38.f : -22.f, -20, wide ? 76.f : 44.f, 40, 7), -2.5f, 3, 2.5f);
             }
-            key_in(g, l, 0, 0, 68, 50, true);
+            key_in(g, l, 0, 0, 78, 50, true);
             return;
         }
+        g.ScaleTransform(1.1f, 1.1f);      /* round it is narrower than the games' oval */
         gp::GraphicsPath round;
-        round.AddEllipse(-26.f, -26.f, 52.f, 52.f);
-        soft_shadow(g, round, -3, 4, 2.5f);
-        disc(g, 0, 0, 26);
-        letter(g, *outline(l, 0, 0.5f, 38, 38), l.color, 38);
+        circle(round, 26);
+        soft_shadow(g, round, -1.5f, 2, 2);
+        face(g, set == XBOX);
+        letter(g, *outline(l, 0, 0.5f, 34, 37), l.color, 37);
         return;
     }
-    if (mouse(g, l.vk, 0, 0, 46)) return;
-    const bool wide = set != KEYBOARD || (l.text.size() > 1 && !arrow(l.vk));
-    Path p = wide ? rounded(-34, -20, 68, 40, 6) : rounded(-22, -22, 44, 44, 8);
-    soft_shadow(g, *p, -2.5f, 4, 2.5f);
     if (set == KEYBOARD) {
-        key(g, l, wide ? -34.f : -22.f, wide ? -20.f : -22.f, wide ? 68.f : 44.f, wide ? 40.f : 44.f);
+        if (mouse(g, l.vk, 0, 0, 50)) return;
+        const bool wide = l.text.size() > 1 && !arrow(l.vk);
+        const float w = wide ? 84.f : 46.f, h = wide ? 42.f : 46.f;
+        soft_shadow(g, *rounded(-w / 2, -h / 2, w, h, h * 0.18f), -2, 3, 2.5f);
+        key(g, l, -w / 2, -h / 2, w, h);
         return;
     }
-    body(g, *p, 2);
-    letter(g, *outline(l, 0, 0, 52, 33), l.color, 33);
+    if (b == L3 || b == R3) {              /* the stick from above, and that it is pressed */
+        gp::GraphicsPath round;
+        circle(round, 26);
+        soft_shadow(g, round, -2, 3, 2.5f);
+        shell(g, round, gp::Color(72, 72, 78), gp::Color(26, 26, 30));
+        gp::Pen dish(gp::Color(12, 12, 14), 2);
+        g.DrawEllipse(&dish, -19.f, -19.f, 38.f, 38.f);
+        letter(g, *outline(l, 0, 0, 30, 28), l.color, 28);
+        return;
+    }
+    Path p = shoulder(set, b);
+    soft_shadow(g, *p, -2, 3, 2.5f);
+    shell(g, *p, gp::Color(94, 94, 100), gp::Color(34, 34, 40));
+    const bool under = b == L2 || b == R2;
+    const float side = b >= R1 ? -1.f : 1.f;
+    letter(g, *outline(l, side * (under ? 0 : 2), under ? 1 : -1.f, under ? 48.f : 64.f, 35), l.color, 35);
 }
 
 /* Each picture stands in for a texture of its own, eight by eight texels in a part of the guest's memory nothing else
@@ -527,9 +622,10 @@ int menu_picture(u64 id, const u8* base, rsx_tex_picture* out)
     }
     const Canvas& cv = k_canvas[ON_DISC];
     const float to = DOTS / MENU_SCALE;   /* the icon's dots to a pixel here */
+    const float mx = MENU_X - (set == KEYBOARD ? 4 : 0);   /* a wide key keeps clear of the text */
     for (int y = (int)(MENU_Y - cv.half_h * MENU_SCALE); y <= (int)(MENU_Y + cv.half_h * MENU_SCALE); y++)
-        for (int x = (int)(MENU_X - cv.half_w * MENU_SCALE); x <= (int)(MENU_X + cv.half_w * MENU_SCALE); x++) {
-            const float fx = ((float)x - MENU_X) * to + (float)p.w / 2, fy = ((float)y - MENU_Y) * to + (float)p.h / 2;
+        for (int x = (int)(mx - cv.half_w * MENU_SCALE); x <= (int)(mx + cv.half_w * MENU_SCALE); x++) {
+            const float fx = ((float)x - mx) * to + (float)p.w / 2, fy = ((float)y - MENU_Y) * to + (float)p.h / 2;
             float sum[4] = {};
             int n = 0;
             for (int v = (int)fy; v < (int)(fy + to); v++)
@@ -566,8 +662,18 @@ int picture_hook(u64 id, u32, u32, const u8* base, rsx_tex_picture* out)
 
 /* ---- the draws ---- */
 
-/* The interface's vertex program: the shape's matrix in c260 to c263, one row an axis, and its colour in c467. */
-const u32 MATRIX = 260, COLOUR = 467;
+/* The interface's vertex program: the projection in c256 to c259, the shape's matrix in c260 to c263, one row an axis,
+ * and its colour in c467. */
+const u32 PROJECTION = 256, MATRIX = 260, COLOUR = 467;
+
+/* The interface was drawn for 4:3 and is as wide as the screen: a unit is a third wider than high, and the games' own discs
+ * are ovals. How much narrower a picture has to be for a round button. */
+float roundness(const rsx_shape* s, const float (*m)[4])
+{
+    const float x = fabsf(s->constants[PROJECTION][0]) * hypotf(m[0][0], m[0][1]) * 1280;
+    const float y = fabsf(s->constants[PROJECTION + 1][1]) * hypotf(m[1][0], m[1][1]) * 720;
+    return x > y * 0.5f && x < y * 2 ? y / x : 1.f;
+}
 
 struct Drawn {                         /* a known shape as it was drawn */
     int what = 0;
@@ -618,8 +724,9 @@ bool put(const rsx_shape* s, rsx_shape_picture* out, u32 undo, int look, int b, 
     const Canvas& c = k_canvas[look];
     out->undo = undo;
     out->draw = 1;
-    out->x0 = cx - c.half_w;
-    out->x1 = cx + c.half_w;
+    const float half_w = look == LETTERS ? c.half_w : c.half_w * roundness(s, m);   /* the letters are as wide as the text */
+    out->x0 = cx - half_w;
+    out->x1 = cx + half_w;
     out->y0 = cy - c.half_h;
     out->y1 = cy + c.half_h;
     out->tex = TEXTURES + (u32)i * TEXTURE_BYTES;

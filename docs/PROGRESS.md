@@ -104,6 +104,7 @@ They follow the controller or the keyboard in use (`input.button_icons`; `ATHENA
   in `port/button_icons.cpp`.
 - Seen in both games: the title, the load screen, a prompt at a save point, the Power Up screen, also dimmed behind a message and at
   1440p.
+- The interface is laid out for 4:3 and drawn as wide as the screen, so the games' discs are ovals; the pictures are drawn round.
 - The Collection's own menu is four pictures of the whole screen with the Cross painted in; the button in use is painted over it.
 - Not seen in play yet: the four large signs of quick time events. Their ids come from the files as the others' do, and the picture was
   drawn in another button's place. The log has a line at the first one, `[icons] the first button of a quick time event`.
