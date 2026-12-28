@@ -3,6 +3,7 @@
  *
  *   Athena-R.exe                                                         the launcher (launcher.cpp)
  *   Athena-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]      one program
+ *   Athena-R.exe --disc=<image or folder>                               the launcher, with that disc
  *   Athena-R.exe --play menu|gow1|gow2 [--disc=<image or folder>]
  *                                    a game without the launcher's window, with its disc and its log
  *   Athena-R.exe --prepare [--disc=<image or folder>] [--update=<.pkg or folder>] [--rpcs3=<rpcs3.exe>]
@@ -505,6 +506,11 @@ int main(int argc, char** argv)
     }
     if (prepare) return builder_prepare(disc, update, rpcs3);
     if (to_play) return play(to_play, disc);
+    if (!disc.empty()) {   /* no game named: the launcher's window, with that disc; it says so if it is a wrong one */
+        session_disc_use(disc.c_str());
+        load_settings();
+        return athena_launcher();
+    }
     const bool build_shaders = argc > 1 && !strcmp(argv[1], "--build-shaders");   /* athena_shaders_ready's */
     bool from_game = false;             /* the menu, come back to: back_to_menu.cpp */
     for (int i = 1; i < argc; i++) {
