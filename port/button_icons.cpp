@@ -829,13 +829,13 @@ void watch(void)
 
 }  // namespace
 
-void athena_icons_start(int program)
+const rsx_tex_hooks* athena_icons_start(int program)
 {
     s_menu = program == 0;
     static const rsx_tex_hooks tex = { has_hook, picture_hook, nullptr, nullptr, state_hook, size_hook };
     static rsx_shape_hooks shapes = { {}, shape_hook };
     for (const Shape& s : k_shapes) shapes.corners[s.corners >> 5] |= 1u << (s.corners & 31);
-    rsx_tex_set_hooks(&tex);
     rsx_d3d12_backend_shape_hooks(&shapes);
     std::thread(watch).detach();
+    return &tex;
 }

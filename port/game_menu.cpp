@@ -66,7 +66,7 @@ static int rows(int tab, const Option* out[MAX_ROWS])
     int n = 0;
     for (int i = 0; i < athena_option_count() && n < MAX_ROWS; i++) {
         const Option* o = athena_option(i);
-        if (o->tab == tab && available(*o)) out[n++] = o;
+        if ((o->tab == tab || (tab == OPT_GRAPHICS && o->tab == OPT_MODS)) && available(*o)) out[n++] = o;
     }
     return n;
 }

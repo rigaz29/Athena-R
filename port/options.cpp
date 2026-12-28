@@ -117,6 +117,9 @@ static const Option k_options[] = {
     { OPT_CHEATS, "cheats", "auto_qte", "off", 0, "Auto QTE",
       "Quick time events answer themselves. You still press the button that starts a finisher.", LIST(k_qte, k_qte_n) },
 
+    { OPT_MODS, "mods", "use", "on", 0, "Texture mods",
+      "Your pictures and HD packs for the games' textures. In a game, close the menu to see it.", SWITCH },
+
     { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
       LIST(k_after, k_after_n) },
     { OPT_LAUNCHER, "launcher", "animations", "on", 0, "Launcher animations",

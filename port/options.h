@@ -3,7 +3,8 @@
 /* The settings a player can change, in one table (options.cpp): where athena-r.ini has each, its values and its texts. */
 
 enum { OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_SYSTEM, OPT_CHEATS, OPT_SAVES, OPT_TROPHIES, OPT_TABS,
-       OPT_LAUNCHER = OPT_TABS };   /* the launcher's own, not in the menu over a game */
+       OPT_LAUNCHER = OPT_TABS,   /* the launcher's own, not in the menu over a game */
+       OPT_MODS };                /* the launcher's Mods page; in a game the last of Graphics */
 
 struct Option {
     int tab;

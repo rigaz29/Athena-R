@@ -38,6 +38,7 @@
 #include "options.h"
 #include "saves.h"
 #include "session.h"
+#include "textures.h"
 #include "trophies.h"
 #include "version.h"
 #include "libs/input/cellPad.h"
@@ -45,17 +46,17 @@
 
 enum : unsigned { C_BG = 0x120A1C, C_HOT = 0x2C1C42, C_BUTTON = 0x38264F, C_BUTTON_HOT = 0x51386F, C_LINE = 0x3B2556, C_TEXT = 0xF4EAD6,
                   C_MUTED = 0xBBA9C8, C_DIM = 0x7C6A8C, C_GOLD = 0xFFCC6A, C_RED = 0xFF8168, C_GOOD = 0x8FD18A, C_DARK = 0x1A0F28 };
-enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_CHEATS, P_SAVES, P_TROPHIES, P_SYSTEM, P_N };
-static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Cheats", "Saves", "Trophies", "System" };
-static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_CADUCEUS, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
+enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_CHEATS, P_MODS, P_SAVES, P_TROPHIES, P_SYSTEM, P_N };
+static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Cheats", "Mods", "Saves", "Trophies", "System" };
+static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_CADUCEUS, EMBLEM_LOOM, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
 /* What an item does; its number says to what. */
-enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK };
+enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_MODS, I_MOD };
 /* WM_PADS: the controllers' buttons held now and a PS3_PAD_KIND_*. The timer sends it; so can a test. */
 enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC, WM_PADS };
 
 static const float W = ART_W, H = ART_H, NAV = 86, FOOT = 64, STRIP = ART_STRIP, X0 = STRIP + 44, X1 = W - X0;
 static const float TITLE = 94, TOP = 150, ROW = 56, END = H - 34;
-static const float TAB0 = 226, TAB = 102;
+static const float TAB0 = 226, TAB = 90;
 
 struct Item { D2D1_RECT_F r; int what, n; };
 static std::vector<Item> s_items;        /* of the last drawing; the page's own come first */
@@ -79,6 +80,7 @@ static bool s_note_bad;
 static int s_set;                        /* the saves' and trophies' game */
 static Trophies s_trophies[TROPHY_SETS];
 static std::vector<SaveCopy> s_saves[SAVES_GAMES];
+static std::vector<Mod> s_mods;          /* as they were when the page was opened */
 static int s_sure = -1;                  /* the copy asked for once */
 static const char* s_said;               /* what became of it */
 static bool s_said_bad;
@@ -368,7 +370,7 @@ static void draw_nav(void)
     spring(s_gold0, to + 8, right ? 13.0f : 21.0f, .72f);
     spring(s_gold1, to + TAB - 8, right ? 21.0f : 13.0f, .72f);
     art_meander(NAV - 8, s_gold0.x, s_gold1.x, s_moves ? (float)fmod(s_t * 5, 12) : 0);
-    text(wide(ATHENA_VERSION), s_f_small, R(W - 130, 14, W - 32, 66), C_MUTED, RIGHT);
+    if (!s_keys_used) text(wide(ATHENA_VERSION), s_f_small, R(W - 130, 14, W - 32, 66), C_MUTED, RIGHT);
 }
 
 /* ---- the Play page --------------------------------------------------------*/
@@ -667,7 +669,7 @@ static float draw_link(float y, int what, const char* label, const std::wstring&
     return y + ROW;
 }
 
-static int page_tab(void) { return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : s_page == P_CHEATS ? OPT_CHEATS : OPT_SYSTEM; }
+static int page_tab(void) { return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : s_page == P_CHEATS ? OPT_CHEATS : s_page == P_MODS ? OPT_MODS : OPT_SYSTEM; }
 
 /* A key's name as a key's top has it. */
 static std::wstring key_top(const std::string& name)
@@ -767,15 +769,43 @@ static void draw_keys(void)
     corner_button(corner_button(X1, I_KEYS_RESET, "Defaults"), I_BACK, "Back");
 }
 
+static float draw_mods(float y, int& at)
+{
+    y = draw_link(y, I_MODS, "Mods folder", tr("A folder here for each mod. docs/MODS.md tells how to make one, or an HD pack from your disc."), "Open", at);
+    const size_t most = (size_t)((END - y) / ROW);
+    const std::vector<std::wstring> onoff = { tr("Off"), tr("On") };
+    for (size_t i = 0; i < s_mods.size(); i++) {
+        const Enter e(at++);
+        const Mod& m = s_mods[i];
+        wchar_t b[128];
+        if (i + 1 == most && s_mods.size() > most) {   /* no room for the rest: they are on or off as they were */
+            swprintf(b, 64, L"+ %d", (int)(s_mods.size() - i));
+            text(b, s_f_text, R(X0, y, X1, y + 40), C_MUTED);
+            return y + 40;
+        }
+        swprintf(b, 128, tr("%d pictures, %d MB").c_str(), m.pictures, (int)((m.bytes + 0xFFFFF) >> 20));
+        row(y, I_MOD, (int)i, m.name, b, words_width(onoff));
+        words(X1 - words_width(onoff), y, ROW, onoff, m.on, I_MOD, (int)i);
+        y += ROW;
+    }
+    if (s_mods.empty()) {
+        const Enter e(at++);
+        text(tr("No mods yet."), s_f_text, R(X0, y + 10, X1, y + 40), C_MUTED);
+        y += 48;
+    }
+    return y;
+}
+
 static void draw_settings(void)
 {
     if (s_shown == P_CONTROLS && s_keys) { draw_keys(); return; }
-    static const int tabs[P_N] = { 0, OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_CHEATS, 0, 0, OPT_SYSTEM };
+    static const int tabs[P_N] = { 0, OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_CHEATS, OPT_MODS, 0, 0, OPT_SYSTEM };
     title(tr(k_pages[s_shown]));
     int at = 1;
     float y = TOP;
     if (s_shown == P_CONTROLS) y = draw_link(y, I_KEYS, "Keyboard", tr("Which key is which button."), "Keys...", at);
     y = draw_options(tabs[s_shown], y, at);
+    if (s_shown == P_MODS) y = draw_mods(y, at);
     if (s_shown == P_SYSTEM) {
         y = draw_options(OPT_LAUNCHER, y, at);
         const wchar_t* p = session_disc_path();
@@ -1048,6 +1078,7 @@ static void page(int p)
     s_since[p] = 0;
     s_scroll = s_scroll_to = 0;
     if (p == P_PLAY) s_focus[p] = 0;
+    if (p == P_MODS) s_mods = athena_mods();
     if (s_moves) art_sparks(TAB0 + TAB * ((float)p + .5f), 32, 14, 190, 0xFFCC6A);
 }
 
@@ -1084,6 +1115,13 @@ static void step(const Option& o, int by, bool round)
     if (i < 0) i = round ? o.n - 1 : 0;
     if (i >= o.n) i = round ? 0 : o.n - 1;
     set_option(o, i);
+}
+
+static void switch_mod(int i, bool on)
+{
+    s_mods[(size_t)i].on = on;
+    athena_mod_switch(s_mods[(size_t)i].name, on);
+    keep();
 }
 
 /* A copy of a save is put back when it is asked for twice. */
@@ -1217,7 +1255,7 @@ static void set_key(const char* name)
 /* by: -1 or 1 for left and right on it, 0 for a click or Enter. */
 static void act(const Item& it, int by)
 {
-    if ((by && it.what != I_OPTION && it.what != I_SET) || s_running >= 0) return;
+    if ((by && it.what != I_OPTION && it.what != I_SET && it.what != I_MOD) || s_running >= 0) return;
     if (it.what != I_COPY) s_sure = -1;
     switch (it.what) {
     case I_PAGE: page(it.n); break;
@@ -1233,6 +1271,10 @@ static void act(const Item& it, int by)
         for (int i = 0; i < athena_option_count(); i++) {
             const Option& o = *athena_option(i);
             if (o.tab == tab || (tab == OPT_SYSTEM && o.tab == OPT_LAUNCHER)) ps3_settings_change(o.section, o.key, o.def);
+        }
+        if (tab == OPT_MODS) {
+            ps3_settings_change("mods", "off", "");
+            s_mods = athena_mods();
         }
         i18n_set(ps3_settings_str("system", "menu_language", NULL, "auto"));
         keep();
@@ -1250,6 +1292,11 @@ static void act(const Item& it, int by)
         keep();
         break;
     case I_BACK: show_keys(false); break;
+    case I_MODS:
+        CreateDirectoryW(athena_mods_folder().c_str(), NULL);
+        open_folder(athena_mods_folder());
+        break;
+    case I_MOD: switch_mod(it.n, by ? by > 0 : !s_mods[(size_t)it.n].on); break;
     }
 }
 
@@ -1299,7 +1346,7 @@ static void key(int k, int kind)
         const Item it = s_items[(size_t)f];
         const int dx = k == K_LEFT ? -1 : k == K_RIGHT ? 1 : 0, dy = k == K_UP ? -1 : k == K_DOWN ? 1 : 0;
         if (k == K_OK) act(it, 0);
-        else if (dx && (it.what == I_OPTION || it.what == I_SET)) act(it, dx);
+        else if (dx && (it.what == I_OPTION || it.what == I_SET || it.what == I_MOD)) act(it, dx);
         else if (dx && s_page == P_PLAY && !f) choose_game(dx > 0);   /* the first is Play */
         else if (dx && (it.what == I_COPY || it.what == I_TROPHY)) choose_set(s_set + dx);
         else if ((it.what == I_COPY || it.what == I_TROPHY) && dy) { f = f + dy; s_sure = -1; }   /* also those scrolled away; over the first is the game */
@@ -1432,7 +1479,10 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
         return 0;
     case WM_ENTERSIZEMOVE: s_dragged = true; return 0;
     case WM_EXITSIZEMOVE: s_dragged = false; return 0;
-    case WM_ACTIVATE: redraw(); break;
+    case WM_ACTIVATE:
+        if (LOWORD(w) && s_page == P_MODS) s_mods = athena_mods();   /* back from the folder */
+        redraw();
+        break;
     case WM_MOUSEMOVE: {
         const D2D1_POINT_2F p = { (float)GET_X_LPARAM(l) / s_scale, (float)GET_Y_LPARAM(l) / s_scale };
         static LPARAM still;   /* Windows also sends one when the window changes under a mouse at rest */
@@ -1471,6 +1521,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
         for (const Choice& c : std::vector<Choice>(s_choices)) {
             if (!in(c.r, p)) continue;
             if (c.what == I_OPTION) set_option(*athena_option(c.n), c.value);
+            else if (c.what == I_MOD) switch_mod(c.n, c.value != 0);
             else choose_set(c.value);
             return 0;
         }

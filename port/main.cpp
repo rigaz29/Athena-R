@@ -22,7 +22,7 @@
 #include "version.h"
 #include "back_to_menu.h"
 #include "game_menu.h"
-#include "button_icons.h"
+#include "textures.h"
 #include "launcher.h"
 #include "options.h"
 #include "session.h"
@@ -499,7 +499,7 @@ int main(int argc, char** argv)
     pc_line();
     athena_shaders_ready();
     athena_wide_start(program);
-    athena_icons_start(program);
+    athena_textures_start(program);
     athena_menu_start(program);
     if (program) athena_trophies_start(program);
 

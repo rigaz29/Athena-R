@@ -141,6 +141,18 @@ settings are `[cheats]`. `ATHENA_CHEAT_LOG=1` writes down each hit, orb and even
 - Not tried: a whole finisher or boss, Rage (Kratos has none in the saves here), God of War's magics. Breaking free by other ways than
   these events was not looked for.
 
+## Texture mods
+
+`port/textures.cpp` (after Origins-R's), on the runtime's texture hooks; it asks `port/button_icons.cpp` first. docs/MODS.md is the
+guide.
+
+- Every texture of both games is a GTF in the WADs of the two PSARCs: A8R8G8B8, D8R8G8B8 or DXT. `scripts/textures.py` finds 5,120.
+- Their ids are the ones the running games ask for: 107 of 112 on the ship, 124 of 129 in the Bathhouse. The others are a picture
+  of the whole screen (1280x720) and four of 4 or 8 texels.
+- Seen: a PNG and an HD pack in both games, a mod over a pack, a broken file (the game's own stays, a line in the log), all of them
+  off and on again while playing, single ones off in the launcher.
+- The whole HD pack was not made: time and size are from samples.
+
 ## Compared with RPCS3
 
 `tools/rpcs3_run.py` runs the disc and the update in RPCS3 from `gamedata/rpcs3cmp`, a folder of its own with copies of the

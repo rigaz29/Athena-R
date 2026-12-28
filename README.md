@@ -38,6 +38,8 @@ resolution (720p to 4K, from the next start), scaling (FSR 1), sharpening, anti-
 Ultrawide, under Display, fills a screen wider than 16:9 with the scene: more of it at the sides, the interface as it was in the middle.
 Cheats, all off at first, change what Kratos takes and deals, the red orbs, the magic and the Rage. Auto QTE there answers quick time
 events by itself, all of them or only the buttons pressed again and again; the button that starts one stays yours.
+Texture mods: PNG or DDS pictures in a folder of `mods`, switched on the launcher's Mods page. [docs/MODS.md](docs/MODS.md) tells how to
+make one, and an HD pack from your own disc.
 The Saves tab lists copies of earlier saves, the last 20 of each game, and puts one back from the Collection's menu or the launcher.
 The last tab lists the trophies of both games; a notice shows as one is earned.
 

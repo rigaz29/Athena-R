@@ -601,6 +601,30 @@ static void caduceus(unsigned c, unsigned g, float life, const Emblem& e)
     }
 }
 
+/* Athena's loom, as the vases have it: the cloth is woven from the top, the warp hangs from stones. */
+static void loom(unsigned c, unsigned g, float life, const Emblem& e)
+{
+    const double at = life > 0 ? e.t * 1.1 * life : 0;                     /* a pass of the shuttle is 1 */
+    const float cloth = life > 0 ? 4 + 1.0f * (float)fmod(at, 12) : 9;
+    const float k = frac(at), go = smooth(clamp01(k * 1.25f)), x = (fmod(at, 2) < 1 ? 1.0f : -1.0f) * (-9 + 18 * go);
+    rect(-13.2f, -14, 2.4f, 28.5f, c);
+    rect(10.8f, -14, 2.4f, 28.5f, c);
+    rect(-15, -13, 30, 2.6f, c);
+    for (int i = 0; i < 6; i++) {
+        const float wx = -7.5f + 3 * (float)i, sway = life * .7f * sinf((float)e.t * 3 + (float)i * .5f);
+        s_t->DrawLine({ wx, -10.4f }, { wx + sway, 10 }, ink(c), .8f);
+        disc(wx + sway, 11.4f, 1.25f, 1.7f, c);
+    }
+    rect(-9, -10.4f, 18, cloth, c);
+    for (float y = -8.2f; y < -11.6f + cloth; y += 4)                       /* its pattern */
+        for (int i = 0; i < 6; i++) {
+            const float wx = -7.5f + 3 * (float)i;
+            s_t->DrawLine({ wx - 1.5f, y + 1 }, { wx, y - .8f }, ink(g), .8f);
+            s_t->DrawLine({ wx, y - .8f }, { wx + 1.5f, y + 1 }, ink(g), .8f);
+        }
+    disc(x, -8.9f + cloth, 3.6f, 1.3f, e.on > .5f ? 0x8E2430 : 0xC23B48);
+}
+
 static void amphora(unsigned c, unsigned g, float life, const Emblem& e)
 {
     const char* body = "M-4,-9 C-11,-5 -10,6 -3,13 H3 C10,6 11,-5 4,-9Z";
@@ -664,7 +688,7 @@ static void anvil(unsigned c, unsigned, float life, const Emblem& e)
         }
 }
 
-static void (*const draw[])(unsigned, unsigned, float, const Emblem&) = { helmet, eye, shield, lyre, caduceus, amphora, laurel, anvil };
+static void (*const draw[])(unsigned, unsigned, float, const Emblem&) = { helmet, eye, shield, lyre, caduceus, loom, amphora, laurel, anvil };
 static void round_ends(void)
 {
     if (!s_round) s_f->CreateStrokeStyle(D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND), NULL, 0, &s_round);
