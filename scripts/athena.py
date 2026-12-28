@@ -52,6 +52,7 @@ EXE = "Athena-R.exe"
 
 TITLE_ID = "BCUS98229"
 APP_VER = "01.01"            # the update's; the disc's own is 01.00
+UPDATE_PKG = (40854544, "ccbe868635fc3f53c5f54e36ef6edd4d1b8a6f915a7a065ac268cb309591ea31")   # its .pkg
 UPDATE = os.path.join(HDD0, "game", TITLE_ID)   # where a PS3 installs it, and where the programs look for themselves
 # The disc's archives: their size, and the SHA-256 of their first and last 64 KB. Whole, they are 13 GB to read.
 DATA = {
@@ -87,7 +88,11 @@ def say(msg):
     print(msg, flush=True)
 
 
+LAST_ERROR = []   # what kit.py tells the launcher
+
+
 def die(msg):
+    LAST_ERROR[:] = [msg]
     say("error: " + msg)
     sys.exit(1)
 
@@ -315,23 +320,51 @@ def disc():
     return VFS_GAME
 
 
-def install_update(pkg):
-    """The update's files into gamedata/dev_hdd0/game/BCUS98229, as a PS3 installs them. From a .pkg, or from a folder
-    where it is installed already (RPCS3's dev_hdd0/game/BCUS98229)."""
+def update_ready(folder=None):
+    """The update is in this folder (default: where the port has it) with the three programs named above."""
+    folder = folder or UPDATE
+    try:
+        return parse_sfo(os.path.join(folder, "PARAM.SFO")).get("APP_VER") == APP_VER and \
+            all(sha256(os.path.join(folder, "USRDIR", p["file"])) == p["self"] for p in PROGRAMS.values())
+    except OSError:
+        return False
+
+
+def update_in(path):
+    """path, if it is the update's .pkg or a folder it is installed in; None if not."""
+    if os.path.isdir(path):
+        return path if update_ready(path) else None
+    try:
+        return path if os.path.getsize(path) == UPDATE_PKG[0] and sha256(path) == UPDATE_PKG[1] else None
+    except OSError:
+        return None
+
+
+def install_update(pkg, rpcs3):
+    """The update's files into gamedata/dev_hdd0/game/BCUS98229, as a PS3 installs them. From a folder where it is installed
+    already (RPCS3's dev_hdd0/game/BCUS98229), or from its .pkg, which this opens with what it finds in rpcs3.exe."""
+    import update_pkg
+    if not update_in(pkg):
+        die("%s is not the update %s of %s" % (pkg, APP_VER, TITLE_ID))
     stage = UPDATE + ".new"
     shutil.rmtree(stage, ignore_errors=True)
     if os.path.isdir(pkg):
         shutil.copytree(pkg, stage)
-    elif run(PY + [os.path.join(TOOLS, "pkg_extract.py"), pkg, stage], stdout=subprocess.DEVNULL):
-        die("could not unpack " + pkg)
-    sfo = os.path.join(stage, "PARAM.SFO")
-    s = parse_sfo(sfo) if os.path.isfile(sfo) else {}
-    if (s.get("TITLE_ID"), s.get("APP_VER")) != (TITLE_ID, APP_VER):
+    else:
+        key = update_pkg.find_key(rpcs3) if rpcs3 else None
+        if not key:
+            die("This RPCS3 does not open the .pkg here. Install the .pkg in RPCS3 (File, Install Packages) and try again" if rpcs3 else
+                "RPCS3 is needed to open the update's .pkg: `setup --rpcs3 <rpcs3.exe>`")
+        try:
+            update_pkg.unpack(pkg, stage, key)
+        except (OSError, ValueError) as e:
+            die("The update could not be unpacked: %s" % e)
+    if not update_ready(stage):
         shutil.rmtree(stage, ignore_errors=True)
-        die("%s is %s %s, not the update %s of %s" % (pkg, s.get("TITLE_ID"), s.get("APP_VER"), APP_VER, TITLE_ID))
+        die("The update did not unpack to the files expected")
     shutil.rmtree(UPDATE, ignore_errors=True)
     os.replace(stage, UPDATE)
-    say("update %s -> %s" % (s["APP_VER"], shown(UPDATE)))
+    say("update %s -> %s" % (APP_VER, shown(UPDATE)))
 
 
 def cmd_setup(args):
@@ -354,7 +387,7 @@ def cmd_setup(args):
     os.makedirs(os.path.join(HDD0, "home", "00000001", "savedata"), exist_ok=True)
     pkg = args.pkg or (None if os.path.isdir(UPDATE) else find_beside("pkg", ".pkg"))
     if pkg:
-        install_update(pkg)
+        install_update(pkg, find_rpcs3())
     elif not os.path.isdir(UPDATE):
         die("the update %s is needed too: `setup --pkg FILE`, or the folder it is installed in" % APP_VER)
     return 0

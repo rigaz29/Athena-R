@@ -72,8 +72,9 @@ void session_environment(void)
     env_file("PS3_HDD0_ROOT", at(L"gamedata\\dev_hdd0"));
     env_file("ATHENA_ELF_DIR", at(L"gamedata\\elf"));
     env_file("ATHENA_SETTINGS", at(L"athena-r.ini"));
+    env_file("ATHENA_CODE_DIR", at(L"game-code"));
     if (!given_home().empty()) {   /* its backups leave out cache; the others it has buttons for */
-        for (const wchar_t* d : { L"cache", L"screenshots" }) CreateDirectoryW(at(d).c_str(), NULL);
+        for (const wchar_t* d : { L"cache", L"mods", L"screenshots" }) CreateDirectoryW(at(d).c_str(), NULL);
         env_file("D3D12_SHADER_CACHE", at(L"cache\\d3d12_shader_cache.bin"));
     }
     env_file("D3D12_SHADER_CACHE", (exists(at(L"scripts\\athena.py")) ? std::wstring(exe) : session_home()) + L"\\d3d12_shader_cache.bin");
@@ -83,14 +84,9 @@ int session_programs_ready(void)
 {
     const char* dir = getenv("ATHENA_ELF_DIR");
     if (!dir || !exists(at(L"gamedata\\dev_hdd0\\game\\BCUS98229\\PARAM.SFO"))) return 0;
-    wchar_t exe[MAX_PATH] = L"";
-    GetModuleFileNameW(NULL, exe, MAX_PATH);
-    if (wchar_t* k = wcsrchr(exe, L'\\')) *k = 0;
     for (int i = 0; i < 3; i++) {
         const std::string f = std::string(dir) + "/" + athena_program_name(i) + ".elf";
-        wchar_t dll[MAX_PATH + 32];
-        swprintf(dll, MAX_PATH + 32, L"%ls\\athena_%hs.dll", exe, athena_program_name(i));
-        if (GetFileAttributesA(f.c_str()) == INVALID_FILE_ATTRIBUTES || !exists(dll)) return 0;
+        if (GetFileAttributesA(f.c_str()) == INVALID_FILE_ATTRIBUTES) return 0;
     }
     return 1;
 }

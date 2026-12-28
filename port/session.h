@@ -12,7 +12,7 @@ extern "C" const char* athena_program_name(int program);
 
 /* The variables scripts/athena.py run sets, for a start without it: each only if it is not there yet. */
 void session_environment(void);
-/* The folder with vfs, gamedata, logs and athena-r.ini: RECOMPLAUNCHER_DATA if that is set, the
+/* The folder with vfs, gamedata, game-code, mods, logs and athena-r.ini: RECOMPLAUNCHER_DATA if that is set, the
  * executable's own if it has portable.txt or a gamedata folder, in a source tree the one above, else
  * %LOCALAPPDATA%\Athena-R. */
 const wchar_t* session_home(void);
@@ -28,7 +28,7 @@ int session_disc_use(const wchar_t* path);
 const wchar_t* session_disc_path(void);
 /* The PS3_GAME behind it, once one of the two has said DISC_OK. */
 std::wstring session_game(void);
-/* The installed update, the three decrypted programs and their code (athena_<program>.dll) are there. */
+/* The installed update, the three decrypted programs are there. Their code: builder_code. */
 int session_programs_ready(void);
 
 /* Runs a program and those it goes on to, in one log, until the last has ended; blocking. shown is called from here once

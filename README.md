@@ -1,11 +1,25 @@
 # Athena-R
 
 A PC port of *God of War Collection* (PS3, BCUS98229): *God of War* and *God of War II*, by static recompilation on
-[ps3recomp](https://github.com/rigaz29/ps3recomp). Early work: [docs/PROGRESS.md](docs/PROGRESS.md) has what runs.
+[ps3recomp](https://github.com/rigaz29/ps3recomp). An alpha: neither game has been
+played from start to finish on it. [docs/PROGRESS.md](docs/PROGRESS.md) has what was tried.
 
-**There is nothing of the game in this repository.** You need your own copy of the disc, BCUS98229 version 02.00, as a
+**There is nothing of the game in this repository or in its downloads.** You need your own copy of the disc, BCUS98229 version 02.00, as a
 decrypted disc image or folder, and its update 1.01 (`UP9000-BCUS98229_00-GOWHDCLSHIP02222-A0101-V0100-PE.pkg`, or the
 folder RPCS3 installed it in).
+
+## Playing
+
+1. Unpack the zip from the [releases](https://github.com/rigaz29/Athena-R/releases) into a folder of its own and start
+   `Athena-R.exe`. It is not signed: if Windows stops it, choose More info, then Run anyway.
+2. Choose your disc image.
+3. Choose your `rpcs3.exe`, or let the launcher download the official one. It opens the update and decrypts the games' programs, once.
+4. The update is found beside the disc image or in your RPCS3; otherwise the launcher asks for it.
+5. The launcher builds the games' code on your PC: about 3 minutes on a Core i5-12400F, and 1 GB of disk while it does.
+6. Pick a game.
+
+Windows 10 or 11 x64, a CPU with AVX2 and FMA3, a Direct3D 12 GPU, 8 GB of memory. The README.txt in the zip has the rest: where
+your files go, updating, reporting a problem.
 
 ## Building from source
 
@@ -27,7 +41,8 @@ python scripts/athena.py build
 python scripts/athena.py run gow1
 ```
 
-The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`. `run menu`, `run gow1`
+The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`, with the
+key `setup` finds in your RPCS3. `run menu`, `run gow1`
 and `run gow2` start the three programs.
 
 `build\Athena-R.exe` by itself opens the launcher: both games and the Collection's menu to play, all the settings, the saves with

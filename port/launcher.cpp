@@ -38,6 +38,7 @@
 #include "options.h"
 #include "saves.h"
 #include "session.h"
+#include "builder.h"
 #include "textures.h"
 #include "trophies.h"
 #include "version.h"
@@ -50,9 +51,10 @@ enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_CHEATS, P_MODS, P_SAVES, P_T
 static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Cheats", "Mods", "Saves", "Trophies", "System" };
 static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_CADUCEUS, EMBLEM_LOOM, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
 /* What an item does; its number says to what. */
-enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_MODS, I_MOD };
+enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK, I_MODS, I_MOD,
+       I_RPCS3, I_FETCH, I_UPDATE, I_BUILD, I_STOP, I_LOG };
 /* WM_PADS: the controllers' buttons held now and a PS3_PAD_KIND_*. The timer sends it; so can a test. */
-enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC, WM_PADS };
+enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC, WM_PADS, WM_BUILD };
 
 static const float W = ART_W, H = ART_H, NAV = 86, FOOT = 64, STRIP = ART_STRIP, X0 = STRIP + 44, X1 = W - X0;
 static const float TITLE = 94, TOP = 150, ROW = 56, END = H - 34;
@@ -72,7 +74,10 @@ static HWND s_hwnd;
 static float s_scale = 1;                /* pixels to a unit */
 static int s_game;                       /* the game chosen, a TROPHIES_* */
 static int s_disc = -1;                  /* DISC_*, -1 while it is looked for */
-static bool s_programs;                  /* the update, the decrypted programs and their code */
+static bool s_programs;                  /* the update and the decrypted programs are there */
+static int s_code = CODE_NONE;           /* CODE_*, looked at with the disc and after a build */
+static std::wstring s_rpcs3, s_update;   /* those picked, an rpcs3.exe or "download"; the build is given them */
+static float s_foot = 64;                /* the Play page's foot, higher while something is to be done */
 static int s_running = -1;               /* the program started */
 static bool s_up;                        /* and its window is there */
 static std::wstring s_note;              /* news in the foot, bad ones in red */
@@ -370,29 +375,84 @@ static void draw_nav(void)
     spring(s_gold0, to + 8, right ? 13.0f : 21.0f, .72f);
     spring(s_gold1, to + TAB - 8, right ? 21.0f : 13.0f, .72f);
     art_meander(NAV - 8, s_gold0.x, s_gold1.x, s_moves ? (float)fmod(s_t * 5, 12) : 0);
-    if (!s_keys_used) text(wide(ATHENA_VERSION), s_f_small, R(W - 130, 14, W - 32, 66), C_MUTED, RIGHT);
+    if (!s_keys_used) text(wide(ATHENA_VERSION), s_f_small, R(W - 130, 14, W - 12, 66), C_MUTED, RIGHT);
 }
 
 /* ---- the Play page --------------------------------------------------------*/
-static bool ready(void) { return s_disc == DISC_OK && s_programs; }
-
-/* The foot while something is still to be done. */
-static void draw_step(void)
+enum { STEP_DISC, STEP_RPCS3, STEP_UPDATE, STEP_BUILD, STEP_BUILDING, STEP_FAILED, STEP_NO_KIT, STEP_PLAY };
+static int step_now(const Build& b)
 {
-    static const char* const why[] = { "", "Choose your disc image (.iso) of God of War Collection, or its folder.",
-        "The disc image is no longer where it was. Choose it again.", "Windows could not mount the disc image.",
-        "This is another game. The port plays God of War Collection, BCUS98229.", "The game's files could not be linked into the vfs folder." };
-    const float y = H - FOOT;
-    const D2D1_RECT_F b = R(W - 32 - 160, y + 12, W - 32, H - 12);
-    if (s_disc != DISC_OK) {
-        text(tr(s_disc < 0 ? "Looking for the disc..." : why[s_disc]), s_f_text, R(48, y, b.left - 24, H), s_disc > DISC_NONE ? C_RED : C_TEXT);
-        if (s_disc > DISC_OK) {
-            const bool hot = item(b, I_DISC, 0);
-            button(b, tr("Choose..."), glide(P_PLAY, I_DISC, 0, hot), true);
-            mark(b, hot);
-        }
-    } else {
-        text(tr("The update 1.01 or the games' code is not there yet: README.md tells how both are made."), s_f_text, R(48, y, W - 32, H), C_RED);
+    if (b.running) return STEP_BUILDING;
+    if (s_disc != DISC_OK) return STEP_DISC;
+    if (s_code == CODE_READY && s_programs) return STEP_PLAY;
+    if (s_code == CODE_NO_KIT) return STEP_NO_KIT;
+    if (b.wrong == "update") return STEP_UPDATE;
+    if (!b.error.empty()) return STEP_FAILED;
+    return s_programs ? STEP_BUILD : STEP_RPCS3;
+}
+static bool ready(void) { return s_disc == DISC_OK && s_code == CODE_READY && s_programs; }
+
+static const float FOOT_STEP = 128;
+
+/* The foot while something is still to be done: what, and one or two buttons. */
+static void draw_step(int step, const Build& b)
+{
+    const float y0 = H - s_foot, x1 = W - 32;
+    const D2D1_RECT_F b1 = R(x1 - 224, y0 + 20, x1, y0 + 60), b2 = R(x1 - 224, y0 + 70, x1, y0 + 110), one = R(x1 - 224, y0 + 43, x1, y0 + 87);
+    const D2D1_RECT_F t = R(112, y0 + 26, b1.left - 36, H - 8), mid = R(t.left, y0, t.right, y0 + FOOT_STEP);
+    const auto press = [](const D2D1_RECT_F& r, const char* s, int what, bool first) {
+        const bool hot = item(r, what, 0);
+        button(r, tr(s), glide(P_PLAY, what, 0, hot), first);
+        mark(r, hot);
+    };
+    const bool works = step == STEP_BUILDING;
+    art_emblem({ works || step == STEP_BUILD ? EMBLEM_ANVIL : EMBLEM_HELMET, 64, y0 + 64, 1, works ? 1.0f : 0.0f, s_t, works ? fmod(s_t, 3) : 6, 0, 1 });
+    if (step == STEP_DISC) {
+        static const char* const why[] = { "", "Choose your disc image (.iso) of God of War Collection, or its folder.",
+            "The disc image is no longer where it was. Choose it again.", "Windows could not mount the disc image.",
+            "This is another game. The port plays God of War Collection, BCUS98229.", "The game's files could not be linked into the vfs folder." };
+        text(tr(s_disc < 0 ? "Looking for the disc..." : why[s_disc]), s_f_text, mid, s_disc > DISC_NONE ? C_RED : C_TEXT);
+        if (s_disc > DISC_OK) press(one, "Choose...", I_DISC, true);
+    } else if (step == STEP_NO_KIT) {
+        text(tr("The games' code is not built, and the kit folder is not beside the program: unpack the whole download again."), s_f_text, t,
+             C_RED, LEFT, true);
+    } else if (step == STEP_RPCS3) {
+        text(tr("RPCS3 is needed once, to open the update and decrypt the games' programs. Choose the one you have, or let the launcher "
+                "download the official build (it is removed afterwards). Then the games' code is built on this PC, in about 5 minutes."),
+             s_f_text, t, C_TEXT, LEFT, true);
+        press(b1, "Choose rpcs3.exe...", I_RPCS3, true);
+        press(b2, "Download RPCS3", I_FETCH, false);
+    } else if (step == STEP_UPDATE) {
+        text(s_update.empty() ? tr("The update 1.01 of the game is needed too, and it is neither beside your disc image nor in that RPCS3. Choose its .pkg, "
+                                   "or the PARAM.SFO in the folder where it is installed.")
+                              : tr(b.error.c_str()), s_f_text, t, s_update.empty() ? C_TEXT : C_RED, LEFT, true);
+        press(b1, "Choose the update...", I_UPDATE, true);
+        press(b2, "Choose rpcs3.exe...", I_RPCS3, false);
+    } else if (step == STEP_BUILD) {
+        text(tr(s_code == CODE_OLD ? "The games' code is from another version. It has to be built again, in about 5 minutes."
+                                   : "The games' code is built on this PC from your copy, once: about 5 minutes."), s_f_text, mid, C_TEXT);
+        press(one, "Build", I_BUILD, true);
+    } else if (step == STEP_FAILED) {
+        text(tr("Not built:") + L" " + tr(b.error.c_str()), s_f_text, t, C_RED, LEFT, true);
+        press(b1, "Try again", I_BUILD, true);
+        if (b.wrong == "game") press(b2, "Choose the disc...", I_DISC, false);
+        else if (b.wrong == "rpcs3") press(b2, "Choose rpcs3.exe...", I_RPCS3, false);
+        else press(b2, "Log", I_LOG, false);
+    } else {   /* the meander on its edge turns to gold as far as it is */
+        const std::wstring s = b.what.empty() ? tr("Starting...") : tr(b.what.c_str());
+        wchar_t m[64] = L"", pc[16];
+        if (b.left >= 90) swprintf(m, 64, tr("about %d min left").c_str(), (b.left + 30) / 60);
+        else if (b.left >= 0) swprintf(m, 64, L"%ls", tr("about a minute left").c_str());
+        swprintf(pc, 16, L"%d%%", b.permille / 10);
+        static float at;
+        at = b.permille / 1000.0f < at ? 0 : toward(at, b.permille / 1000.0f, 3);
+        art_meander(y0 - 4, 0, W * at, s_moves ? (float)fmod(s_t * 5, 12) : 0);
+        text(pc, s_f_big, R(t.left, y0 + 26, t.left + 60, y0 + 56), C_GOLD);
+        text(s, s_f_bold, R(t.left + 62, y0 + 26, t.right, y0 + 56), C_TEXT);
+        text(m, s_f_text, R(t.left, y0 + 26, t.right, y0 + 56), C_MUTED, RIGHT);
+        text(tr("You can use the PC meanwhile. Stopped or closed, it goes on from there the next time."), s_f_small,
+             R(t.left, y0 + 66, t.right, y0 + 106), C_MUTED, LEFT, true);
+        press(one, "Stop", I_STOP, false);
     }
 }
 
@@ -513,7 +573,7 @@ static void draw_game(int g, float sel)
 {
     static const wchar_t* const names[] = { L"God\nof War", L"God\nof War II" };
     const bool can = ready() && s_running < 0;
-    const float base = H - FOOT - 40, x = g ? 742 - 252 * sel : 48, was = s_faint;
+    const float base = H - s_foot - 40, x = g ? 742 - 252 * sel : 48, was = s_faint;
     float y = base;
     sel = clamp01(sel);
     if (g != s_game) s_faint *= 1 - clamp01(s_zoom * 2);
@@ -564,15 +624,20 @@ static void draw_game(int g, float sel)
 
 static void draw_play(void)
 {
-    static bool was = true;
-    if (ready() != was) s_focus[P_PLAY] = 0;
-    was = ready();
+    const Build b = builder_state();
+    const int step = step_now(b);
+    static int was = -1;
+    const float foot = step == STEP_PLAY ? FOOT : FOOT_STEP;
+    if (was < 0) s_foot = foot;
+    if (step != was) s_focus[P_PLAY] = 0;   /* on what the new step is for, or on Play */
+    was = step;
+    s_foot = toward(s_foot / 100, foot / 100, 9) * 100;
     draw_game(0, 1 - s_at.x);
     draw_game(1, s_at.x);
-    box(R(0, H - FOOT, W, H), C_BG, 0, .94f);
-    box(R(0, H - FOOT, W, H - FOOT + 1), C_GOLD, 0, .22f);
-    if (ready()) draw_ready(s_running < 0);
-    else draw_step();
+    box(R(0, H - s_foot, W, H), C_BG, 0, .94f);
+    box(R(0, H - s_foot, W, H - s_foot + 1), C_GOLD, 0, .22f);
+    if (step == STEP_PLAY) draw_ready(s_running < 0);
+    else draw_step(step, b);
 }
 
 /* ---- the other pages ------------------------------------------------------*/
@@ -956,7 +1021,7 @@ static void advance(void)
 
     const float x = art_seam(s_at.x, s_mouse.y);
     const bool worlds = s_page == P_PLAY && s_running < 0;
-    const bool other = worlds && s_mouse.y > NAV && s_mouse.y < H - FOOT && (s_game ? s_mouse.x < x : s_mouse.x > x);
+    const bool other = worlds && s_mouse.y > NAV && s_mouse.y < H - s_foot && (s_game ? s_mouse.x < x : s_mouse.x > x);
     const float to = s_game ? (other ? .93f : 1) : other ? .07f : 0, was = s_at.x - to;
     spring(s_at, to, 13.5f, .58f);
     if (s_landing && s_moves && was * (s_at.x - to) <= 0) {
@@ -1028,7 +1093,7 @@ static void draw(HDC dc)
     draw_nav();
     if (s_page == P_PLAY) {   /* last: what lies on them comes first */
         const float x = art_seam((float)s_game, H / 2);
-        s_items.push_back({ s_game ? R(0, NAV, x, H - FOOT) : R(x, NAV, W, H - FOOT), I_GAME, !s_game });
+        s_items.push_back({ s_game ? R(0, NAV, x, H - s_foot) : R(x, NAV, W, H - s_foot), I_GAME, !s_game });
     }
     if (art_sparks_draw(s_dt)) s_moving = true;
     if (s_rt->EndDraw() == D2DERR_RECREATE_TARGET) {
@@ -1139,6 +1204,13 @@ static void put_back(int i)
     s_focus[P_SAVES] = 1;
 }
 
+static void on_build(void) { PostMessageW(s_hwnd, WM_BUILD, 0, 0); }
+static void look_code(void)
+{
+    s_code = builder_code();
+    s_programs = session_programs_ready() != 0;
+}
+
 static void on_shown(void) { PostMessageW(s_hwnd, WM_SHOWN, 0, 0); }
 
 struct Start { int program, x, y; };
@@ -1232,11 +1304,20 @@ static std::wstring choose_file(const std::wstring& head, const std::wstring& na
 
 static void choose_disc(void)
 {
-    if (s_running >= 0 || s_disc == -1) return;
+    if (s_running >= 0 || s_disc == -1 || builder_state().running) return;
     std::wstring path = choose_file(tr("The disc image, or PS3_DISC.SFB in the game's folder"), tr("Disc image"), L"*.iso;PS3_DISC.SFB");
     const size_t slash = path.find_last_of(L'\\');
     if (slash != std::wstring::npos && !_wcsicmp(path.c_str() + slash + 1, L"PS3_DISC.SFB")) path.resize(slash);
-    if (!path.empty()) find_disc(path);
+    if (path.empty()) return;
+    builder_forget();
+    find_disc(path);
+}
+
+static void build(void)
+{
+    if (s_disc != DISC_OK || s_running >= 0) return;
+    if (!s_programs && s_rpcs3.empty()) { builder_forget(); return; }   /* back to asking for it */
+    builder_start(s_programs ? L"" : s_update, s_programs ? L"" : s_rpcs3, on_build);
 }
 
 static void open_folder(std::wstring d)
@@ -1281,6 +1362,28 @@ static void act(const Item& it, int by)
         break;
     }
     case I_DISC: choose_disc(); break;
+    case I_RPCS3: {
+        const std::wstring p = choose_file(tr("Your RPCS3"), L"rpcs3.exe", L"rpcs3.exe");
+        if (p.empty()) break;
+        s_rpcs3 = p;
+        build();
+        break;
+    }
+    case I_FETCH:
+        s_rpcs3 = L"download";
+        build();
+        break;
+    case I_UPDATE: {
+        std::wstring p = choose_file(tr("The update 1.01: its .pkg, or PARAM.SFO where it is installed"), tr("Update"), L"*.pkg;PARAM.SFO");
+        if (p.empty()) break;
+        if (p.size() > 10 && !_wcsicmp(p.c_str() + p.size() - 10, L"\\PARAM.SFO")) p.resize(p.size() - 10);
+        s_update = p;
+        build();
+        break;
+    }
+    case I_BUILD: build(); break;
+    case I_STOP: builder_stop(); break;
+    case I_LOG: open_folder(builder_log()); break;
     case I_SAVES: open_folder(wide(getenv("PS3_HDD0_ROOT")) + L"\\home\\00000001"); break;
     case I_LOGS: open_folder(std::wstring(session_home()) + L"\\logs"); break;
     case I_SET: choose_set(by ? s_set + by : (s_set + 1) % TROPHY_SETS); break;
@@ -1573,7 +1676,15 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
         return 0;
     case WM_DISC:
         s_disc = (int)l;
-        s_programs = session_programs_ready() != 0;
+        look_code();
+        progress_read();
+        redraw();
+        return 0;
+    case WM_BUILD:
+        if (!builder_state().running) {
+            look_code();
+            progress_read();   /* the trophies' names are the update's */
+        }
         redraw();
         return 0;
     case WM_CLOSE:
@@ -1647,6 +1758,8 @@ int athena_launcher(void)
     wc.lpfnWndProc = proc;
     wc.hInstance = GetModuleHandleW(NULL);
     wc.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512) /* IDC_ARROW */);
+    wc.hIcon = LoadIconW(wc.hInstance, MAKEINTRESOURCEW(1));
+    wc.hIconSm = (HICON)LoadImageW(wc.hInstance, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
     wc.lpszClassName = cls;
     RegisterClassExW(&wc);
     s_hwnd = CreateWindowExW(0, cls, L"Athena-R", WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, CW_USEDEFAULT, CW_USEDEFAULT, (int)W, (int)H,
@@ -1669,6 +1782,7 @@ int athena_launcher(void)
     for (MSG msg;;) {
         while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) {
+                builder_stop();
                 target_release();
                 CoUninitialize();
                 return 0;

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AthenaRecomp
-    VERSION 0.0.1
+    VERSION 0.1.0
     LANGUAGES C CXX
     DESCRIPTION "God of War Collection (PS3, BCUS98229) static recompilation on ps3recomp"
 )
@@ -86,6 +86,7 @@ add_executable(Athena-R
     port/saves.cpp
     port/button_icons.cpp
     port/session.cpp
+    port/builder.cpp
     port/launcher.cpp
     port/launcher_art.cpp
     port/cpu_check.c
@@ -94,7 +95,7 @@ add_executable(Athena-R
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE})
 set_source_files_properties(port/app.rc PROPERTIES OBJECT_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/port/athena.manifest;${CMAKE_CURRENT_SOURCE_DIR}/port/lang/id.po")
+    "${CMAKE_CURRENT_SOURCE_DIR}/port/athena.manifest;${CMAKE_CURRENT_SOURCE_DIR}/port/athena.ico;${CMAKE_CURRENT_SOURCE_DIR}/port/lang/id.po")
 set_source_files_properties(port/options.cpp port/button_icons.cpp port/game_menu.cpp port/i18n.cpp port/trophies.cpp port/saves.cpp
     port/launcher.cpp port/session.cpp PROPERTIES COMPILE_OPTIONS "/utf-8")
 set_source_files_properties(port/cpu_check.c PROPERTIES COMPILE_DEFINITIONS "")

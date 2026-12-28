@@ -3,6 +3,10 @@
  *
  *   Athena-R.exe                                                         the launcher (launcher.cpp)
  *   Athena-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]      one program
+ *   Athena-R.exe --play menu|gow1|gow2 [--disc=<image or folder>]
+ *                                    a game without the launcher's window, with its disc and its log
+ *   Athena-R.exe --prepare [--disc=<image or folder>] [--update=<.pkg or folder>] [--rpcs3=<rpcs3.exe>]
+ *                                    what the launcher sets up before the first game, without a window (builder.h)
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
  * program's ELF, starts the frame clock and runs the entry. One process runs one of the update's three programs; the menu
@@ -21,6 +25,7 @@
 #include "diag.h"
 #include "version.h"
 #include "back_to_menu.h"
+#include "builder.h"
 #include "game_menu.h"
 #include "textures.h"
 #include "launcher.h"
@@ -409,6 +414,8 @@ static void load_settings(void)
     }
     ps3_settings_load(path);
     ps3_settings_default("display", "window_size", "1280x720");
+    const char* from = getenv("RECOMPLAUNCHER_MODE");   /* started from its full-screen view, on a couch */
+    if (from && !strcmp(from, "bigpicture")) ps3_settings_default("display", "mode", "borderless");
     for (int i = 0; i < athena_key_count(); i++) ps3_settings_default("keyboard", athena_key(i)->key, athena_key(i)->def);
     /* A draw whose shader is still being built waits for it: left out, things blink away the first time they are lit.
      * Nearly none has to: they are built before the first start (shader_build.cpp). */
@@ -456,6 +463,27 @@ static void pc_line(void)
            m.ullTotalPhys >> 20, m.ullAvailPhys >> 20, v.dwBuildNumber);
 }
 
+static std::wstring wide(const char* s)   /* the code page is UTF-8: athena.manifest */
+{
+    std::wstring w((size_t)MultiByteToWideChar(CP_UTF8, 0, s, -1, NULL, 0), 0);
+    MultiByteToWideChar(CP_UTF8, 0, s, -1, &w[0], (int)w.size());
+    w.resize(wcslen(w.c_str()));
+    return w;
+}
+
+/* --play. The exit codes say why there was no game: recomplauncher.json has them. */
+enum { EXIT_NO_DISC = 20, EXIT_NOT_BUILT = 21 };
+static int play(const char* game, const std::wstring& disc)
+{
+    const int program = athena_program_index(game);
+    if (program < 0) { printf("--play menu|gow1|gow2\n"); return 2; }
+    if ((disc.empty() ? session_disc() : session_disc_use(disc.c_str())) != DISC_OK) return EXIT_NO_DISC;
+    if (builder_code() != CODE_READY || !session_programs_ready()) return EXIT_NOT_BUILT;
+    POINT p = {};
+    GetCursorPos(&p);   /* on the monitor the player is at */
+    return (int)session_play(program, p.x, p.y, NULL);
+}
+
 int main(int argc, char** argv)
 {
     const char* elf = NULL;
@@ -465,6 +493,18 @@ int main(int argc, char** argv)
         load_settings();
         return athena_launcher();
     }
+    const char* to_play = NULL;
+    bool prepare = false;
+    std::wstring disc, update, rpcs3;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--prepare"))                      prepare = true;
+        else if (!strcmp(argv[i], "--play") && i + 1 < argc)    to_play = argv[++i];
+        else if (!strncmp(argv[i], "--disc=", 7))               disc = wide(argv[i] + 7);
+        else if (!strncmp(argv[i], "--update=", 9))             update = wide(argv[i] + 9);
+        else if (!strncmp(argv[i], "--rpcs3=", 8))              rpcs3 = wide(argv[i] + 8);
+    }
+    if (prepare) return builder_prepare(disc, update, rpcs3);
+    if (to_play) return play(to_play, disc);
     const bool build_shaders = argc > 1 && !strcmp(argv[1], "--build-shaders");   /* athena_shaders_ready's */
     bool from_game = false;             /* the menu, come back to: back_to_menu.cpp */
     for (int i = 1; i < argc; i++) {

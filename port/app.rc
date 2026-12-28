@@ -1,4 +1,5 @@
 #include <windows.h>
+1 ICON "athena.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "athena.manifest"
 /* Translations, gettext .po files (i18n.cpp reads them by these numbers). */
 301 RCDATA "lang/id.po"

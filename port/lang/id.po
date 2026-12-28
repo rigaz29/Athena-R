@@ -348,9 +348,6 @@ msgstr "Mencari disc..."
 msgid "Choose..."
 msgstr "Pilih..."
 
-msgid "The update 1.01 or the games' code is not there yet: README.md tells how both are made."
-msgstr "Update 1.01 atau kode game belum ada: README.md menjelaskan cara membuat keduanya."
-
 msgid "Light"
 msgstr "Ringan"
 
@@ -662,3 +659,105 @@ msgstr "%d gambar, %d MB"
 
 msgid "No mods yet."
 msgstr "Belum ada mod."
+
+msgid "The games' code is not built, and the kit folder is not beside the program: unpack the whole download again."
+msgstr "Kode game belum dibuat, dan folder kit tidak ada di samping program: ekstrak lagi seluruh unduhan."
+
+msgid "Choose rpcs3.exe..."
+msgstr "Pilih rpcs3.exe..."
+
+msgid "Download RPCS3"
+msgstr "Unduh RPCS3"
+
+msgid "Your RPCS3"
+msgstr "RPCS3 Anda"
+
+msgid "The games' code is from another version. It has to be built again, in about 5 minutes."
+msgstr "Kode game ini dari versi lain, jadi harus dibuat lagi, sekitar 5 menit."
+
+msgid "Build"
+msgstr "Buat"
+
+msgid "Not built:"
+msgstr "Gagal dibuat:"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "Log"
+msgstr "Log"
+
+msgid "Stop"
+msgstr "Hentikan"
+
+msgid "about %d min left"
+msgstr "sekitar %d menit lagi"
+
+msgid "about a minute left"
+msgstr "sekitar satu menit lagi"
+
+msgid "You can use the PC meanwhile. Stopped or closed, it goes on from there the next time."
+msgstr "PC tetap bisa dipakai. Kalau dihentikan atau ditutup, lain kali dilanjutkan dari situ."
+
+msgid "Checking the game"
+msgstr "Memeriksa game"
+
+msgid "Downloading RPCS3"
+msgstr "Mengunduh RPCS3"
+
+msgid "Decrypting the games' programs"
+msgstr "Mendekripsi program game"
+
+msgid "Translating the games' code"
+msgstr "Menerjemahkan kode game"
+
+msgid "Translating the SPU programs"
+msgstr "Menerjemahkan program SPU"
+
+msgid "Compiling the games' code"
+msgstr "Mengompilasi kode game"
+
+msgid "Linking"
+msgstr "Menautkan"
+
+msgid "RPCS3 needs the Microsoft Visual C++ Redistributable (x64). Install it and try again"
+msgstr "RPCS3 membutuhkan Microsoft Visual C++ Redistributable (x64). Pasang dulu, lalu coba lagi"
+
+msgid "RPCS3 could not be downloaded. Is the internet reachable? You can also choose your own rpcs3.exe"
+msgstr "RPCS3 tidak dapat diunduh. Apakah internet tersambung? Anda juga bisa memilih rpcs3.exe sendiri"
+
+msgid "RPCS3 is needed once, to open the update and decrypt the games' programs. Choose the one you have, or let the launcher download the official build (it is removed afterwards). Then the games' code is built on this PC, in about 5 minutes."
+msgstr "RPCS3 diperlukan sekali untuk membuka update dan mendekripsi program game. Pilih RPCS3 Anda, atau biarkan launcher mengunduh versi resminya (dihapus lagi setelahnya). Lalu kode game dibuat di PC ini, sekitar 5 menit."
+
+msgid "The update 1.01 of the game is needed too, and it is neither beside your disc image nor in that RPCS3. Choose its .pkg, or the PARAM.SFO in the folder where it is installed."
+msgstr "Update 1.01 game ini juga diperlukan, dan tidak ada di samping disc image maupun di RPCS3 itu. Pilih berkas .pkg itu, atau PARAM.SFO di folder tempat update terpasang."
+
+msgid "Choose the update..."
+msgstr "Pilih update..."
+
+msgid "Choose the disc..."
+msgstr "Pilih disc..."
+
+msgid "The update 1.01: its .pkg, or PARAM.SFO where it is installed"
+msgstr "Update 1.01: berkas .pkg, atau PARAM.SFO di tempat update terpasang"
+
+msgid "Update"
+msgstr "Update"
+
+msgid "The games' code is built on this PC from your copy, once: about 5 minutes."
+msgstr "Kode game dibuat di PC ini dari salinan Anda, sekali saja: sekitar 5 menit."
+
+msgid "Installing the update"
+msgstr "Memasang update"
+
+msgid "This is not the update 1.01 of God of War Collection, BCUS98229"
+msgstr "Ini bukan update 1.01 God of War Collection, BCUS98229"
+
+msgid "This disc image is still encrypted. The port needs a decrypted one"
+msgstr "Disc image ini masih terenkripsi. Port ini butuh yang sudah didekripsi"
+
+msgid "This RPCS3 does not open the .pkg here. Install the .pkg in RPCS3 (File, Install Packages) and try again"
+msgstr "RPCS3 ini tidak bisa membuka .pkg di sini. Pasang .pkg itu di RPCS3 (File, Install Packages), lalu coba lagi"
+
+msgid "RPCS3 is needed once, to decrypt the games' programs"
+msgstr "RPCS3 diperlukan sekali untuk mendekripsi program game"

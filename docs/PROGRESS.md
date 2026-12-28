@@ -54,8 +54,7 @@ baseline of God of War was of a picture without its fog. What was compared with 
   mouse, key and controller messages, on copies of the saves: every page, the presets, a copy put back, both games started and closed,
   God of War started from the Collection's menu, a game killed (it says so and names the log) and no disc known. On the development PC at
   1120x720 a picture takes 5 ms, a quarter of one core and about 12% of the GPU at its idle clocks; nothing while another window is in
-  front, a game runs or the animations are off. Not tried: a real controller, a display at more than 100%, the disc's file dialog. With
-  no build of the games' code it only says so: building from the launcher is for the first release.
+  front, a game runs or the animations are off. Not tried: a real controller, a display at more than 100%, the disc's file dialog.
   `ATHENA_LAUNCHER_FRONT=1` animates it behind other windows and prints its picture times, for a test.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets: thinner the higher the internal resolution.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
@@ -174,6 +173,23 @@ signed DLLs, which `athena.py build` copies beside the exe from the FSR SDK. Wit
   the eye, as without FSR.
 - `check gow1` and `check gow2` with FSR 4.1 at 1080p, both at once: 59.7 and 59.9 pictures a second.
 - Not tried: other graphics cards, a whole level, a boss.
+
+## The release
+
+`scripts/package.py release` makes the zip: the exe, the libraries it loads, and `kit/`, with which the launcher (`port/builder.cpp`)
+builds the games' three DLLs on the player's PC (`scripts/kit.py`): Python, clang and the lifter, no Visual Studio or Windows SDK.
+
+- The update's `.pkg` is opened by `scripts/update_pkg.py`. The key is not in it: it is found in the player's own `rpcs3.exe` by its
+  SHA-256, in 2 seconds, and the AES is Windows'. RPCS3's own `--installpkg` was tried first: it stops at a question in a window.
+- On the development PC all of it takes 2:50 (12 compiles at a time, 193 MB each at most), and 0.6 GB of disk. The lifted code is
+  byte for byte the one `athena.py lift` makes.
+- Before it is zipped every file is searched for the games' bytes, PS3 keys and traces of this PC (`audit.txt`), and the
+  packed Kit has to build the DLLs from the `.pkg`, from a folder with brackets in its name into one with accented letters.
+- Tried on the unpacked zip with its windows and file dialogs, as a player has it: no update found, a wrong file for it, the `.pkg`,
+  stopped at 38% and gone on with in a new start, RPCS3 downloaded and removed, code of another version, and then `check gow1` and
+  `check gow2` with the DLLs it made. For RecompLauncher (`recomplauncher.json`) `--prepare` and `--play` were tried with its
+  arguments and folder, not RecompLauncher itself, nor Linux.
+- Not tried: another PC, a processor or graphics card of another make, Windows 10.
 
 ## Compared with RPCS3
 
