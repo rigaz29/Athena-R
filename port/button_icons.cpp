@@ -670,7 +670,7 @@ const u32 PROJECTION = 256, MATRIX = 260, COLOUR = 467;
  * are ovals. How much narrower a picture has to be for a round button. */
 float roundness(const rsx_shape* s, const float (*m)[4])
 {
-    const float x = fabsf(s->constants[PROJECTION][0]) * hypotf(m[0][0], m[0][1]) * 1280;
+    const float x = fabsf(s->constants[PROJECTION][0]) * hypotf(m[0][0], m[0][1]) * 1280 * rsx_d3d12_backend_wide_ratio();
     const float y = fabsf(s->constants[PROJECTION + 1][1]) * hypotf(m[1][0], m[1][1]) * 720;
     return x > y * 0.5f && x < y * 2 ? y / x : 1.f;
 }

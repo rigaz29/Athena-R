@@ -129,6 +129,12 @@ msgstr "Ukuran jendela"
 msgid "In windowed mode. The window can also be dragged to any size."
 msgstr "Untuk mode jendela. Jendela juga bisa ditarik ke ukuran apa pun."
 
+msgid "Ultrawide"
+msgstr "Ultrawide"
+
+msgid "On a screen or window wider than 16:9 the scene fills it. Menus and movies stay in the middle."
+msgstr "Di layar atau jendela yang lebih lebar dari 16:9, adegan memenuhi layar. Menu dan film tetap di tengah."
+
 msgid "TV border"
 msgstr "Bingkai TV"
 

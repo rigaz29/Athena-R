@@ -28,6 +28,7 @@
 #include "session.h"
 #include "shader_build.h"
 #include "trophies.h"
+#include "ultrawide.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
 
@@ -497,6 +498,7 @@ int main(int argc, char** argv)
     printf("=== Athena-R %s: %s ===\n", ATHENA_VERSION, game);
     pc_line();
     athena_shaders_ready();
+    athena_wide_start(program);
     athena_icons_start(program);
     athena_menu_start(program);
     if (program) athena_trophies_start(program);

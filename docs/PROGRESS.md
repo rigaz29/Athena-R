@@ -33,6 +33,13 @@ baseline of God of War was of a picture without its fog. What was compared with 
   and first fights of both games: over the same scripted scenes 720p and 4K differ by about 1 of 255 in mean brightness. On the
   RX 6700 XT 1440p holds 60 a second in God of War's first fight; at 4K, two samples a pixel make the scene 7680x2160, and with
   enemies close to the camera a frame takes up to 20 ms: 40 to 57 a second for moments. The next start takes a change.
+- Ultrawide (`display.ultrawide`, off; from the next start; `port/ultrawide.cpp`): both games' cameras get as much more to the sides as
+  the window is wider than 16:9, the height stays. The interface and the movies stay in the 16:9 in the middle, a darkening or fade over
+  the whole picture reaches the edges. Black bars: the Collection's menu, the movies, the Power Up screens, and God of War's title with
+  the pull back that opens its story, whose fire ends beside the 16:9. Tried at 21:9 and 32:9 in both games: title, load screen, first
+  save point, Power Up; at 21:9 also a new game's first minute, a walk and blows in God of War, and God of War II at 1440p with the
+  menu open. The middle is the 16:9's picture, by eye. Not tried: later levels, where a scene made for 16:9 may show its end at the
+  sides or people waiting there for their entrance.
 - Trophies (`port/trophies.cpp`, from Origins-R): a notice as one is earned and both games' lists in the menu's last tab, read from the
   update's `TROPDIR`; 36 in God of War, 35 in God of War II. What is won is kept in `dev_hdd0/home/00000001/trophy`, apart from the
   saves. God of War gave "Getting My Ass Kicked" by itself after enough deaths, in two runs; in God of War II only the notices' demo
@@ -86,6 +93,12 @@ baseline of God of War was of a picture without its fog. What was compared with 
 - **Nothing drawn over a game held still was shown.** A present with no draws since the last is left out here, as it would show an
   empty target, so the settings never came up and the question about going back only by its first frame, its cursor standing still.
   `rsx_d3d12_backend_present_again` shows the last picture again, with what lies over it.
+
+- **Ultrawide stretched the interface with the scene.** The interface goes through the same camera code, and its layout is worked out from
+  that camera's tangent: that value is made narrower again where the layout reads it (0x16B8F0, 0x26E2E4 in God of War II).
+- **Black bars over play in ultrawide.** The runtime tells a scene from a menu by its draws into a target of the display's size, and did
+  not know one held in two samples a pixel.
+- **Movies were stretched in ultrawide.** They are 640x480 for the whole 16:9, and the runtime looked for pictures of the display's size.
 
 - **Only the menus and the text came out sharper at a higher internal resolution.** The scene is antialiased with two samples a pixel
   and held as 2560x720, which was not taken for the display's size. The resolve pass needs no change: it reads between a pixel's two

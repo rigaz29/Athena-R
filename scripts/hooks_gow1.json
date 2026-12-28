@@ -1,6 +1,11 @@
 {
   "note": "ppu_lifter.py --insn-hooks: God of War. Port functions called before an instruction.",
   "hooks": [
-    {"addr": "0x001499C0", "fn": "athena_picture_size", "note": "The table of display modes, 1280x720: r0 and r9 are the size the game draws at, 1216x684 (port/picture.cpp)"}
+    {"addr": "0x001499C0", "fn": "athena_picture_size", "note": "The table of display modes, 1280x720: r0 and r9 are the size the game draws at, 1216x684 (port/picture.cpp)"},
+    {"addr": "0x001958F4", "fn": "athena_wide_f1", "note": "A camera worked out (func_00195870): f1 the tangent of half its horizontal field of view (port/ultrawide.cpp)"},
+    {"addr": "0x00195900", "fn": "athena_wide_f0", "note": "The same, f0 the one of a camera with no lens"},
+    {"addr": "0x00195930", "fn": "athena_wide_f1", "note": "The same, f1 the aspect its vertical one is worked out by"},
+    {"addr": "0x00195278", "fn": "athena_wide_f8", "note": "The projection made for the vertex programs (func_001951CC): f8 the aspect, the picture's or the interface's 4:3"},
+    {"addr": "0x0016B8F0", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"}
   ]
 }
