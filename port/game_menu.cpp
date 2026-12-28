@@ -2,8 +2,9 @@
  * Athena-R -- the menu over the running game (system.game_menu, on by default)
  *
  * F1, or L3 alone held for half a second, opens it: the settings of options.cpp. A change is kept in the settings file.
- * The last tab lists the trophies of both games. Most settings take effect at once; what the renderer or the title takes only at its start says so, and has it the next time a game
- * is started (from the disc's menu, too: each program is its own process).
+ * Most take effect at once; what the renderer or the title takes only at its start says so, and has it the next time a
+ * game is started (from the disc's menu, too: each program is its own process). The last two tabs list the copies of both
+ * games' saves, to be put back from the disc's menu, and their trophies.
  *
  * The title is held still meanwhile (main.cpp, frame_clock), but for a movie, which goes on. The pad comes through
  * cellPad's filter, the keys from the window's thread; with the menu closed they go on to back_to_menu.cpp. The panel is
@@ -17,6 +18,7 @@
 #include "game_menu.h"
 #include "options.h"
 #include "i18n.h"
+#include "saves.h"
 #include "trophies.h"
 #include <math.h>
 #include <stdint.h>
@@ -38,8 +40,13 @@ static int s_enabled;
 static HANDLE s_wake;                /* the panel is to be drawn again */
 static CRITICAL_SECTION s_lock;      /* over the next ones, and the translations */
 static int s_tab, s_row[OPT_TABS];
-static Trophies s_trophies;          /* the set the last tab shows, and which */
-static int s_set = TROPHIES_GOW1, s_set_read;
+static int s_program;                /* 0: the disc's menu */
+static int s_set = TROPHIES_GOW1;    /* the game the last two tabs show (SAVES_GOW1 is the same) */
+static Trophies s_trophies;
+static std::vector<SaveCopy> s_saves;
+static int s_set_read, s_saves_read;
+enum { SAVE_NOTHING, SAVE_ASKED, SAVE_DONE, SAVE_FAILED };
+static int s_save_said;              /* what the chosen save's text is about */
 static ULONGLONG s_dirty;            /* a change not yet in the file: since when */
 static volatile LONG s_open;
 static volatile LONG s_key_at;       /* when the window last had a key of the menu's (GetTickCount) */
@@ -87,17 +94,24 @@ static void change(const Option& o, int by, int round)
     else if (strcmp(o.section, "system")) rsx_d3d12_backend_settings_changed();
 }
 
-/* The trophies: the first row is the game, a row for each trophy after it. */
-static void act_trophies(int a)
+/* The saves and the trophies: the first row is the game, a row for each after it. */
+static void act_game(int a)
 {
-    int& row = s_row[OPT_TROPHIES];
-    const int n = s_trophies.set.count + 1;
+    int& row = s_row[s_tab];
+    const int n = (s_tab == OPT_SAVES ? (int)s_saves.size() : s_trophies.set.count) + 1;
+    const int asked = s_save_said == SAVE_ASKED;
+    s_save_said = SAVE_NOTHING;
     if (a == A_UP) row = row ? row - 1 : n - 1;
     else if (a == A_DOWN) row = row + 1 < n ? row + 1 : 0;
     else if ((a == A_LEFT && s_set) || (a == A_RIGHT && s_set + 1 < TROPHY_SETS) || (a == A_NEXT && !row)) {
         s_set = (s_set + 1) % TROPHY_SETS;
-        s_set_read = 0;
-        row = 0;
+        s_set_read = s_saves_read = 0;
+        s_row[OPT_SAVES] = s_row[OPT_TROPHIES] = 0;
+    } else if (a == A_NEXT && s_tab == OPT_SAVES && !s_program && row < n && !s_saves[(size_t)row - 1].in_use) {
+        if (!asked) { s_save_said = SAVE_ASKED; return; }
+        s_save_said = athena_saves_restore(s_set, s_saves[(size_t)row - 1].dir) ? SAVE_FAILED : SAVE_DONE;
+        s_saves_read = 0;
+        if (s_save_said == SAVE_DONE) row = 1;   /* the one in use now */
     }
 }
 
@@ -105,11 +119,13 @@ static void act(int a)
 {
     EnterCriticalSection(&s_lock);
     if (a == A_TOGGLE || (a == A_BACK && s_open)) {
-        s_set_read = 0;   /* more may have been won since */
+        s_set_read = s_saves_read = 0;   /* there may be more since */
+        s_save_said = SAVE_NOTHING;
         InterlockedExchange(&s_open, !s_open);
-    } else if (s_open && s_tab == OPT_TROPHIES && a != A_TAB_LEFT && a != A_TAB_RIGHT) {
-        act_trophies(a);
+    } else if (s_open && (s_tab == OPT_SAVES || s_tab == OPT_TROPHIES) && a != A_TAB_LEFT && a != A_TAB_RIGHT) {
+        act_game(a);
     } else if (s_open) {
+        s_save_said = SAVE_NOTHING;
         const Option* r[MAX_ROWS];
         const int n = rows(s_tab, r);
         int& row = s_row[s_tab];
@@ -319,6 +335,73 @@ static void picture(Canvas& c, const RECT& r, const unsigned char* rgba, int iw,
         }
 }
 
+/* The rows of a tab about one game: the i-th from the top, -1 the game's own. */
+static RECT game_row(Canvas& c, int i, int chosen)
+{
+    const int m = U(24), y0 = U(94 + 36.0f * (float)(i + 1)), y1 = y0 + U(34);
+    if (chosen) box(c, { m - U(10), y0, c.w - m + U(10), y1 }, C_ROW, 6.0f * s_u);
+    return { m, y0, c.w - m, y1 };
+}
+
+static void paint_game(Canvas& c, HFONT fb, int chosen, const wchar_t* count)
+{
+    const UINT one = DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
+    const RECT r = game_row(c, -1, chosen);
+    const std::wstring name = s_set == TROPHIES_GOW2 ? L"God of War II" : L"God of War";
+    text(c, fb, L"\u2039", { r.left, r.top, r.left + U(16), r.bottom }, s_set ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
+    text(c, fb, name, { r.left + U(16), r.top, r.right, r.bottom }, chosen ? C_GOLD : C_TEXT, one);
+    text(c, fb, L"\u203A", { r.left + U(24) + text_w(c, fb, name), r.top, r.right, r.bottom },
+         s_set + 1 < TROPHY_SETS ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
+    text(c, fb, count, r, C_TEXT, one | DT_RIGHT);
+}
+
+static std::wstring date(long long unix_time)
+{
+    const time_t when = (time_t)unix_time;
+    struct tm tm;
+    wchar_t b[32] = L"";
+    if (when && !localtime_s(&tm, &when)) wcsftime(b, 32, L"%Y-%m-%d %H:%M", &tm);
+    return b;
+}
+
+static void paint_saves(Canvas& c, HFONT fr, HFONT fb, HFONT fs)
+{
+    const UINT one = DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
+    if (!s_saves_read) {
+        s_saves = athena_saves_read(s_set);
+        s_saves_read = 1;
+    }
+    const int n = (int)s_saves.size(), live = n && s_saves[0].in_use;
+    int& row = s_row[OPT_SAVES];
+    if (row > n) row = 0;
+    wchar_t count[16];
+    swprintf(count, 16, L"%d", n - live);
+    paint_game(c, fb, !row, count);
+
+    const int shown = 9;
+    int first = row - 1 - shown / 2;
+    if (first > n - shown) first = n - shown;
+    if (first < 0) first = 0;
+    for (int i = 0; i < shown && first + i < n; i++) {
+        const SaveCopy& s = s_saves[(size_t)(first + i)];
+        const RECT r = game_row(c, i, row == first + i + 1);
+        const std::wstring d = date(s.when);
+        text(c, fr, d.empty() ? L"?" : d, r, C_TEXT, one);
+        text(c, fb, wide(T(s.in_use ? "In use" : "Copy")), r, s.in_use ? C_GOLD : C_DIM, one | DT_RIGHT);
+    }
+
+    const char* d;
+    if (s_save_said == SAVE_DONE) d = "Put back. The save in use before it is among the copies.";
+    else if (s_save_said == SAVE_FAILED) d = "It could not be put back. The save in use is unchanged.";
+    else if (s_save_said == SAVE_ASKED) d = "Press again to put this save back. The one in use now is kept as a copy.";
+    else if (!row) d = n - live ? "Each time a game saves, the save before it is kept as a copy: the last 20. Left and right switch between the two games."
+                                : "No copies yet. Each time a game saves, the save before it is kept as a copy: the last 20.";
+    else if (s_saves[(size_t)row - 1].in_use) d = "The save the game loads, with all its slots.";
+    else if (s_program) d = "A copy can be put back from the Collection's menu, not while a game runs.";
+    else d = "Enter or Cross puts this save back, with all its slots.";
+    text(c, fs, wide(T(d)), { U(24), U(468), c.w - U(24), U(574) }, s_save_said ? C_GOLD : C_MUTED, DT_WORDBREAK | DT_END_ELLIPSIS | DT_EDITCONTROL);
+}
+
 static void paint_trophies(Canvas& c, HFONT fr, HFONT fb, HFONT fs)
 {
     const UINT one = DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
@@ -339,19 +422,14 @@ static void paint_trophies(Canvas& c, HFONT fr, HFONT fb, HFONT fs)
     if (first < 0) first = 0;
     for (int i = -1; i < shown && first + i < t.set.count; i++) {
         const int id = first + i, chosen = i < 0 ? !row : row == id + 1;
-        const int y0 = U(94 + 36.0f * (float)(i + 1)), y1 = y0 + U(34);
-        if (chosen) box(c, { m - U(10), y0, w - m + U(10), y1 }, C_ROW, 6.0f * s_u);
         if (i < 0) {
             wchar_t n[32];
             swprintf(n, 32, L"%d / %d", t.won_n, t.set.count);
-            const std::wstring name = s_set == TROPHIES_GOW2 ? L"God of War II" : L"God of War";
-            text(c, fb, L"\u2039", { m, y0, m + U(16), y1 }, s_set ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
-            text(c, fb, name, { m + U(16), y0, w - m, y1 }, chosen ? C_GOLD : C_TEXT, one);
-            text(c, fb, L"\u203A", { m + U(24) + text_w(c, fb, name), y0, w - m, y1 },
-                 s_set + 1 < TROPHY_SETS ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
-            text(c, fb, n, { m, y0, w - m, y1 }, C_TEXT, one | DT_RIGHT);
+            paint_game(c, fb, chosen, n);
             continue;
         }
+        const RECT r = game_row(c, i, chosen);
+        const int y0 = r.top, y1 = r.bottom;
         const PS3TrophyEntry& e = t.set.t[id];
         const int won = t.won[id], g = e.grade >= 1 && e.grade <= 4 ? e.grade : 0;
         box(c, { m, y0 + U(12), m + U(10), y0 + U(22) }, won ? colours[g] : C_LINE, 5.0f * s_u);
@@ -379,13 +457,8 @@ static void paint_trophies(Canvas& c, HFONT fr, HFONT fb, HFONT fs)
                 left = m + U(102);
             }
             d = wide(e.detail);
-            const time_t when = (time_t)t.when[id];
-            struct tm tm;
-            if (won && when && !localtime_s(&tm, &when)) {
-                wchar_t b[32];
-                wcsftime(b, 32, L"%Y-%m-%d %H:%M", &tm);
-                d += L"\r\n" + wide(T("Earned")) + L" " + b;
-            }
+            const std::wstring when = won ? date(t.when[id]) : L"";
+            if (!when.empty()) d += L"\r\n" + wide(T("Earned")) + L" " + when;
         }
     }
     text(c, fs, d, { left, U(468), w - m, U(574) }, C_MUTED, DT_WORDBREAK | DT_END_ELLIPSIS | DT_EDITCONTROL);
@@ -467,6 +540,7 @@ static void paint(Canvas& c)
     }
 
     box(c, { m, U(460), w - m, U(461) }, C_LINE, 0);
+    if (s_tab == OPT_SAVES) paint_saves(c, fr, fb, fs);
     if (s_tab == OPT_TROPHIES) paint_trophies(c, fr, fb, fs);
     if (on) {
         std::wstring d = wide(T(on->desc));
@@ -537,6 +611,7 @@ void athena_menu_text(const char* en, char* out, size_t cap)
 
 void athena_menu_start(int program)
 {
+    s_program = program;
     s_set = program == 2 ? TROPHIES_GOW2 : TROPHIES_GOW1;
     InitializeCriticalSection(&s_lock);
     i18n_set(ps3_settings_str("system", "menu_language", "ATHENA_LANG", "auto"));

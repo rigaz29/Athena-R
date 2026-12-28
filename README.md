@@ -31,6 +31,7 @@ and `run gow2` start the three programs.
 
 F1, or L3 held for half a second, opens the settings over the running game, in English or Indonesian: the internal
 resolution (720p to 4K, from the next start), scaling (FSR 1), sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
+The Saves tab lists copies of earlier saves, the last 20 of each game, and puts one back from the Collection's menu.
 The last tab lists the trophies of both games; a notice shows as one is earned.
 F11 switches between a window and the whole screen, F12 takes a picture.
 

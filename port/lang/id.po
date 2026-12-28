@@ -275,3 +275,36 @@ msgstr "Syaratnya ditampilkan setelah trofi didapat."
 
 msgid "Earned"
 msgstr "Didapat"
+
+msgid "Saves"
+msgstr "Save"
+
+msgid "In use"
+msgstr "Dipakai"
+
+msgid "Copy"
+msgstr "Salinan"
+
+msgid "Put back. The save in use before it is among the copies."
+msgstr "Sudah dikembalikan. Save yang dipakai sebelumnya ada di antara salinan."
+
+msgid "It could not be put back. The save in use is unchanged."
+msgstr "Tidak bisa dikembalikan. Save yang dipakai tidak berubah."
+
+msgid "Press again to put this save back. The one in use now is kept as a copy."
+msgstr "Tekan sekali lagi untuk mengembalikan save ini. Yang sedang dipakai disimpan sebagai salinan."
+
+msgid "Each time a game saves, the save before it is kept as a copy: the last 20. Left and right switch between the two games."
+msgstr "Setiap kali game menyimpan, save sebelumnya disimpan sebagai salinan: 20 yang terakhir. Kiri dan kanan berpindah di antara kedua game."
+
+msgid "No copies yet. Each time a game saves, the save before it is kept as a copy: the last 20."
+msgstr "Belum ada salinan. Setiap kali game menyimpan, save sebelumnya disimpan sebagai salinan: 20 yang terakhir."
+
+msgid "The save the game loads, with all its slots."
+msgstr "Save yang dimuat game, dengan semua slotnya."
+
+msgid "A copy can be put back from the Collection's menu, not while a game runs."
+msgstr "Salinan bisa dikembalikan dari menu Collection, bukan saat game berjalan."
+
+msgid "Enter or Cross puts this save back, with all its slots."
+msgstr "Enter atau Silang mengembalikan save ini, dengan semua slotnya."

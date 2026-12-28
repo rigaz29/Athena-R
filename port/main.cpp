@@ -423,7 +423,7 @@ static void title_environment(int program)
     env_default("GCM_PARK_GRACE_MS", "10000");   /* the games patch their FIFO parks late while they load */
     env_default("GCM_FIFO_SEGMENT", "0x8000");   /* the command ring in 32 KB segments, as libgcm hands it out */
     env_default("D3D12_RECORD_AHEAD", "1");
-    env_default("PS3_SAVEDATA_BACKUPS", "5");
+    env_default("PS3_SAVEDATA_BACKUPS", "20");   /* listed and put back by saves.cpp */
     env_default("PS3_VERBOSE", "0");
     if (program == 2) env_default("TTY_DROP", "cellSysutilCheckCallback: ");   /* its movie player's, thousands a second */
     env_default("SPU_MFC_LOOKUP_CACHE", "1");

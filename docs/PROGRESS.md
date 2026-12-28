@@ -37,6 +37,11 @@ baseline of God of War was of a picture without its fog. What was compared with 
   update's `TROPDIR`; 36 in God of War, 35 in God of War II. What is won is kept in `dev_hdd0/home/00000001/trophy`, apart from the
   saves. God of War gave "Getting My Ass Kicked" by itself after enough deaths, in two runs; in God of War II only the notices' demo
   (`ATHENA_TROPHY_DEMO=0,5`) was seen, no trophy of its own yet. Those earned before this build were kept too, without a notice.
+- Save copies (`port/saves.cpp`): the runtime copies a game's whole save folder, all slots, before the game writes over it; the last 20
+  are in `dev_hdd0/home/00000001/savedata_backup`. The menu's Saves tab lists them and puts one back, only from the disc's menu: a
+  running game holds parts of its save in memory. The save in use becomes a copy itself. Tried on copies of real saves: both games'
+  own saves made one, God of War II refused a damaged save ("Error loading file") and loaded the one put back, and with a file of
+  the save locked nothing was changed. The latest save has no copy until the next one.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets: thinner the higher the internal resolution.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own

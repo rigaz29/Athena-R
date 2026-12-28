@@ -105,6 +105,6 @@ const char* athena_option_name(const Option& o, int value) { return o.names ? o.
 
 const char* athena_option_tab(int tab)
 {
-    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Trophies" };
+    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Saves", "Trophies" };
     return names[tab];
 }
