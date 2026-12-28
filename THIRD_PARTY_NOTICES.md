@@ -1,5 +1,11 @@
 # Third-party notices
 
+## AMD FidelityFX Super Resolution
+
+FSR 3.1 / 4.1 runs through AMD's signed `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll` from the
+[FSR SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are not in this repository: a build copies them from an SDK
+unpacked beside it, under the SDK's own licence.
+
 ## ps3recomp
 
 `port/main.cpp` and `port/diag.cpp` started as copies of files

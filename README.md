@@ -11,7 +11,8 @@ folder RPCS3 installed it in).
 
 Windows 10 or 11 x64, a CPU with AVX2 and FMA3, a Direct3D 12 GPU, 20 GB of free disk space. Tools: Python 3.10+, CMake,
 Ninja, Visual Studio Build Tools with C++, and beside this folder a portable LLVM (`../llvm`), a shared FFmpeg
-(`../ffmpeg/<build>`) and SDL3's MSVC development package (`../sdl3/<version>`). [RPCS3](https://rpcs3.net) decrypts the
+(`../ffmpeg/<build>`) and SDL3's MSVC development package (`../sdl3/<version>`); for FSR 3.1 / 4.1 also AMD's
+[FSR SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) 2.4.0 (`../fsr-sdk/FidelityFX-SDK-2.4.0`). [RPCS3](https://rpcs3.net) decrypts the
 executables.
 
 ```
@@ -34,7 +35,9 @@ their copies, and the trophies, for the mouse, the keyboard or a controller. It 
 be switched off under System.
 
 F1, or L3 held for half a second, opens the settings over the running game, in English or Indonesian: the internal
-resolution (720p to 4K, from the next start), scaling (FSR 1), sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
+resolution (720p to 4K, from the next start), scaling (AMD FSR 1, 3.1 and 4.1), sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
+"AMD FSR 3.1 / 4.1", for the next start, gives the smoothest edges in a window larger than the internal resolution: FSR 4.1 on a
+Radeon RX 6000 or newer with a recent driver, FSR 3.1 on other cards. It asks much more of the graphics card than FSR 1.
 Ultrawide, under Display, fills a screen wider than 16:9 with the scene: more of it at the sides, the interface as it was in the middle.
 Cheats, all off at first, change what Kratos takes and deals, the red orbs, the magic and the Rage. Auto QTE there answers quick time
 events by itself, all of them or only the buttons pressed again and again; the button that starts one stays yours.

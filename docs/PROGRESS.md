@@ -153,6 +153,28 @@ guide.
   off and on again while playing, single ones off in the launcher.
 - The whole HD pack was not made: time and size are from samples.
 
+## FSR 3.1 / 4.1
+
+`graphics.scaling = fsr3` and `graphics.fsr_version` (`auto` or `3.1`), from the next start; the runtime's `rsx_fsr3.cpp` with AMD's
+signed DLLs, which `athena.py build` copies beside the exe from the FSR SDK. Without them the picture is scaled without FSR.
+
+- FSR needs to know what moved each pixel since the last frame. Both games give their vertex programs the projection alone (c256) and
+  each piece's matrix straight to the camera (c260), so nothing in a frame says where its camera is. `athena_camera`
+  (`port/ultrawide.cpp`, a hook in each game) hands over each view as the game works it out; the runtime takes the one that puts the
+  world's origin where most of the frame's draws have theirs. Of about 14,000 frames from a new game to the first fight 12 had none:
+  those are scaled without FSR.
+- With the camera alone, FSR 3.1 tore everything that moves by itself: Kratos's edges, a swinging lamp and its chain. Each
+  draw of the scene is kept for a frame, and drawn again for its motion with both frames' constants, joints and all
+  (`cam_objects` in the backend). Almost all draws count as moving, since a draw does not say which joints are its own: 0.1 to 0.24
+  ms of the processor a frame.
+- The scene is held in two samples a pixel and put together at 1280x720, with its depth; the clear of that depth is where
+  the interface begins, which is drawn over the upscaled picture and is not touched.
+- Seen on the RX 6700 XT, with FSR 4.1.2 and 3.1.6: standing and running in both games' first save points at 720p to 1080p, 4.1 at
+  1.5x with ultrawide, the Power Up screens, God of War II's save question and the menu over the game. The two screens and the question are, to
+  the eye, as without FSR.
+- `check gow1` and `check gow2` with FSR 4.1 at 1080p, both at once: 59.7 and 59.9 pictures a second.
+- Not tried: other graphics cards, a whole level, a boss.
+
 ## Compared with RPCS3
 
 `tools/rpcs3_run.py` runs the disc and the update in RPCS3 from `gamedata/rpcs3cmp`, a folder of its own with copies of the

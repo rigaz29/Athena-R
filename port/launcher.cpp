@@ -633,7 +633,7 @@ static float draw_options(int tab, float y, int& at)
     static const float STEPPER = 270;
     for (int i = 0; i < athena_option_count(); i++) {
         const Option& o = *athena_option(i);
-        if (o.tab != tab) continue;
+        if (o.tab != tab || !athena_option_applies(o)) continue;
         const Enter e(at++);
         const int v = athena_option_value(o);
         std::vector<std::wstring> w;

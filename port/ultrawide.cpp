@@ -10,6 +10,7 @@
  *
  * Nothing else that asks for the aspect is touched: it is the picture's as the game was made for.
  */
+#include <string.h>
 #include "ppu_context.h"
 #include "ps3emu/ps3_settings.h"
 #include "rsx_d3d12_backend.h"
@@ -27,6 +28,7 @@ void athena_wide_start(int program)
         return;
     }
     rsx_d3d12_backend_camera_register(PROJECTION, -1, -1);
+    rsx_d3d12_backend_camera_model(MODEL);               /* FSR 3.1 / 4.1 goes by the camera's own (athena_camera) */
     rsx_d3d12_backend_flat_aspect(4.0f / 3.0f, MODEL);   /* the interface's, whatever the picture's */
 }
 
@@ -57,4 +59,16 @@ extern "C" void athena_wide_layout(ppu_context* ctx, uint32_t)
 {
     const float r = rsx_d3d12_backend_wide_ratio();
     if (r != 1.0f) ctx->fpr[9] = (float)ctx->fpr[9] / r;
+}
+
+/* A camera worked out, its object in r31 in both games: the first thing in it is the matrix from the world to the camera. */
+extern "C" void athena_camera(ppu_context* ctx, uint32_t)
+{
+    const uint32_t object = (uint32_t)ctx->gpr[31];
+    float view[16];
+    for (uint32_t i = 0; i < 16; i++) {
+        const uint32_t bits = vm_read32(object + i * 4);
+        memcpy(&view[i], &bits, 4);
+    }
+    rsx_d3d12_backend_camera_view(object, view);
 }

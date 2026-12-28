@@ -7,6 +7,7 @@
     {"addr": "0x0029A6B4", "fn": "athena_wide_f1", "note": "The same, f1 the aspect its vertical one is worked out by, the picture's"},
     {"addr": "0x0029A70C", "fn": "athena_wide_f31", "note": "The same, f31 the aspect of its own that a camera may have: the interface's 4:3"},
     {"addr": "0x0029A2C8", "fn": "athena_wide_f1", "note": "The projection made for the vertex programs (func_0029A21C): f1 the aspect, either one"},
+    {"addr": "0x0029B070", "fn": "athena_camera", "note": "The same camera's matrices are made (func_0029A854): r31 its object, for FSR 3.1 / 4.1"},
     {"addr": "0x0026E2E4", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"},
     {"addr": "0x00066BE8", "fn": "athena_cheat_hit", "note": "What hurts a character, r3, by how much, f1 (port/cheats.cpp)"},
     {"addr": "0x0008FCE4", "fn": "athena_cheat_orbs_r9", "note": "Red orbs coming in: r9"},

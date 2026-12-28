@@ -6,6 +6,7 @@
     {"addr": "0x00195900", "fn": "athena_wide_f0", "note": "The same, f0 the one of a camera with no lens"},
     {"addr": "0x00195930", "fn": "athena_wide_f1", "note": "The same, f1 the aspect its vertical one is worked out by"},
     {"addr": "0x00195278", "fn": "athena_wide_f8", "note": "The projection made for the vertex programs (func_001951CC): f8 the aspect, the picture's or the interface's 4:3"},
+    {"addr": "0x00196020", "fn": "athena_camera", "note": "The same camera's matrices are made (func_00195A7C): r31 its object, for FSR 3.1 / 4.1"},
     {"addr": "0x0016B8F0", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"},
     {"addr": "0x000613A4", "fn": "athena_cheat_hit", "note": "What hurts a character, r3, by how much, f1 (port/cheats.cpp)"},
     {"addr": "0x00072874", "fn": "athena_cheat_orbs_r4", "note": "Red orbs coming in: r4"},

@@ -26,6 +26,9 @@ const Option* athena_option(int i);
 const char* athena_option_tab(int tab);
 /* Which of the option's values the settings have now, -1 for one that is not among them. */
 int athena_option_value(const Option& o);
+/* 0 for one that does nothing with what others have: anti-aliasing with FSR 3.1 / 4.1, which does that itself, and the
+ * version of FSR without it. */
+int athena_option_applies(const Option& o);
 /* A value's name in English: "On", "Off", or the option's own. */
 const char* athena_option_name(const Option& o, int value);
 
