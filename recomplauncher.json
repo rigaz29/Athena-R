@@ -17,7 +17,8 @@
       "role": "update",
       "label": "The update 1.01 of BCUS98229: its .pkg, or the folder RPCS3 installed it in (dev_hdd0/game/BCUS98229).",
       "help": "The games' programs come from it. The file is UP9000-BCUS98229_00-GOWHDCLSHIP02222-A0101-V0100-PE.pkg, 39 MB.",
-      "formats": [{ "type": "file", "extensions": ["pkg"] }, { "type": "folder" }]
+      "formats": [{ "type": "file", "extensions": ["pkg"] }, { "type": "folder" }],
+      "sha256": "ccbe868635fc3f53c5f54e36ef6edd4d1b8a6f915a7a065ac268cb309591ea31"
     },
     {
       "id": "rpcs3",
@@ -38,7 +39,7 @@
       "{data}/game-code/athena_gow2.dll"
     ]
   },
-  "start": { "program": ["Athena-R.exe"], "args": ["--disc={input:game}"], "opens": "game" },
+  "start": { "program": ["Athena-R.exe"], "args": ["--disc={input:game}"] },
   "games": [
     { "id": "gow1", "name": "God of War", "console": "ps3", "args": ["--play", "gow1"], "opens": "game" },
     { "id": "gow2", "name": "God of War II", "console": "ps3", "args": ["--play", "gow2"], "opens": "game" }
