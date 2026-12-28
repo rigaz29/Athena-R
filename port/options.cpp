@@ -80,6 +80,8 @@ static const Option k_options[] = {
       "The language of this menu. The games themselves are in English.", LIST(k_uilang, k_uilang_n) },
     { OPT_SYSTEM, "system", "mute_background", "off", 0, "Mute in the background",
       "No sound while another program's window is in front. The game runs on.", SWITCH },
+    { OPT_SYSTEM, "trophies", "notices", "on", 0, "Trophy notices",
+      "A notice over the game when a trophy is earned. Without it they are earned all the same.", SWITCH },
 };
 
 int athena_option_count(void) { return (int)(sizeof k_options / sizeof k_options[0]); }
@@ -103,6 +105,6 @@ const char* athena_option_name(const Option& o, int value) { return o.names ? o.
 
 const char* athena_option_tab(int tab)
 {
-    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System" };
+    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Trophies" };
     return names[tab];
 }

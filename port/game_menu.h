@@ -5,7 +5,7 @@
 
 /* Once, after the settings are loaded and before the title starts. Takes the pad's reports and the window's keys, and
  * hands back_to_menu.cpp those that are not its own. */
-void athena_menu_start(void);
+void athena_menu_start(int program);
 /* An English text in the menu's language, for other threads. */
 void athena_menu_text(const char* en, char* out, size_t cap);
 /* It is up: the title is to be held still. */

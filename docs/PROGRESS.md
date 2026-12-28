@@ -9,7 +9,7 @@ What was run on the development PC (i5-12400F, RX 6700 XT, Windows 11), and what
 | Movies | the three logos | the opening one, 30 a second | the opening ones, 30 a second |
 | First fight | - | yes, 59.9 pictures a second | yes, 59.9 pictures a second |
 | The picture | right, by eye | as in RPCS3 or better (below) | as in RPCS3 or better (below) |
-| Trophy set | - | loads | loads |
+| Trophies | both lists | one won by playing | loads, none won yet |
 | Save and load | - | works, played by hand (2026-12-27) | saved by hand (2026-12-27), loads here and in RPCS3 |
 | Credits | play to the end and return to the menu, or leave with Circle | - | - |
 | Bonus Content | the original's notice: its videos (`PS3_CONTENT/VIDEODIR`, MP4) are opened from the XMB | - | - |
@@ -33,6 +33,10 @@ baseline of God of War was of a picture without its fog. What was compared with 
   and first fights of both games: over the same scripted scenes 720p and 4K differ by about 1 of 255 in mean brightness. On the
   RX 6700 XT 1440p holds 60 a second in God of War's first fight; at 4K, two samples a pixel make the scene 7680x2160, and with
   enemies close to the camera a frame takes up to 20 ms: 40 to 57 a second for moments. The next start takes a change.
+- Trophies (`port/trophies.cpp`, from Origins-R): a notice as one is earned and both games' lists in the menu's last tab, read from the
+  update's `TROPDIR`; 36 in God of War, 35 in God of War II. What is won is kept in `dev_hdd0/home/00000001/trophy`, apart from the
+  saves. God of War gave "Getting My Ass Kicked" by itself after enough deaths, in two runs; in God of War II only the notices' demo
+  (`ATHENA_TROPHY_DEMO=0,5`) was seen, no trophy of its own yet. Those earned before this build were kept too, without a notice.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets: thinner the higher the internal resolution.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
