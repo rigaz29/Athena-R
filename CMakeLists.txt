@@ -77,7 +77,7 @@ add_executable(Athena-R
     port/lfqueue.cpp
     port/back_to_menu.cpp
     port/picture.cpp
-    port/ultrawide.cpp
+    port/ultrawide.cpp port/cheats.cpp port/qte.cpp
     port/shader_build.cpp
     port/options.cpp
     port/game_menu.cpp

@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 /* A DLL built for another number is refused. Change it when a list below or a structure they share changes. */
-#define GAME_MODULE_ABI 4
+#define GAME_MODULE_ABI 6
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
@@ -19,7 +19,9 @@
     X(spu_overlay_register_region) X(spu_rchcnt) X(spu_rdch) X(spu_register_function) X(spu_stop)                             \
     X(spu_workload_register_img) X(spu_wrch)                                                                                  \
     X(athena_menu_update) X(athena_picture_size) X(athena_wide_f0) X(athena_wide_f1) X(athena_wide_f5) X(athena_wide_f8)      \
-    X(athena_wide_f31) X(athena_wide_layout)                                                                                    \
+    X(athena_wide_f31) X(athena_wide_layout) X(athena_cheat_hit) X(athena_cheat_orbs_r4) X(athena_cheat_orbs_r9)              \
+    X(athena_cheat_orbs_f3) X(athena_cheat_orbs_f4) X(athena_cheat_frame1) X(athena_cheat_frame2) X(athena_qte_start)         \
+    X(athena_auto_qte)                                                                                                        \
     X(vm_read8) X(vm_read16) X(vm_read32) X(vm_read64) X(vm_write8) X(vm_write16) X(vm_write32) X(vm_write64)
 
 /* The C runtime's, called by name. */

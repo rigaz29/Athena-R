@@ -45,9 +45,9 @@
 
 enum : unsigned { C_BG = 0x120A1C, C_HOT = 0x2C1C42, C_BUTTON = 0x38264F, C_BUTTON_HOT = 0x51386F, C_LINE = 0x3B2556, C_TEXT = 0xF4EAD6,
                   C_MUTED = 0xBBA9C8, C_DIM = 0x7C6A8C, C_GOLD = 0xFFCC6A, C_RED = 0xFF8168, C_GOOD = 0x8FD18A, C_DARK = 0x1A0F28 };
-enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SAVES, P_TROPHIES, P_SYSTEM, P_N };
-static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Saves", "Trophies", "System" };
-static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
+enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_CHEATS, P_SAVES, P_TROPHIES, P_SYSTEM, P_N };
+static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Cheats", "Saves", "Trophies", "System" };
+static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_CADUCEUS, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
 /* What an item does; its number says to what. */
 enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK };
 /* WM_PADS: the controllers' buttons held now and a PS3_PAD_KIND_*. The timer sends it; so can a test. */
@@ -667,7 +667,7 @@ static float draw_link(float y, int what, const char* label, const std::wstring&
     return y + ROW;
 }
 
-static int page_tab(void) { return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : OPT_SYSTEM; }
+static int page_tab(void) { return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : s_page == P_CHEATS ? OPT_CHEATS : OPT_SYSTEM; }
 
 /* A key's name as a key's top has it. */
 static std::wstring key_top(const std::string& name)
@@ -770,7 +770,7 @@ static void draw_keys(void)
 static void draw_settings(void)
 {
     if (s_shown == P_CONTROLS && s_keys) { draw_keys(); return; }
-    static const int tabs[P_N] = { 0, OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, 0, 0, OPT_SYSTEM };
+    static const int tabs[P_N] = { 0, OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, OPT_CHEATS, 0, 0, OPT_SYSTEM };
     title(tr(k_pages[s_shown]));
     int at = 1;
     float y = TOP;

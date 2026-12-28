@@ -26,7 +26,7 @@ void art_worlds(const ArtView& v);
 float art_seam(float at, float y);
 
 /* The pages' emblems. */
-enum { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
+enum { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_CADUCEUS, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
 struct Emblem {
     int which;
     float x, y;       /* its middle */

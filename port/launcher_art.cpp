@@ -577,6 +577,30 @@ static void lyre(unsigned c, unsigned, float life, const Emblem& e)
     }
 }
 
+/* Hermes's staff, the god of tricksters: its wings beat and the two snakes wind up it. */
+static void caduceus(unsigned c, unsigned g, float life, const Emblem& e)
+{
+    const float beat = life * (4 + 14 * expf(-(float)e.since * 1.6f)) * sinf((float)e.t * 9);
+    for (int side = -1; side <= 1; side += 2) {
+        place(turn(-6 - beat) * move(1.2f, -9) * size((float)side, 1));
+        fill("M0,0 C3,-5 8,-6.5 14.5,-6 C13.5,-3.6 12,-2.6 10.4,-2.2 C9.6,-.6 8,.2 6.6,.2 C5,1.8 2.5,2.4 0,2Z", c);
+    }
+    place(D2D1::Matrix3x2F::Identity());
+    rect(-1.1f, -10, 2.2f, 25, c);
+    disc(0, -12, 2.7f, 2.7f, c);
+    const float phase = life > 0 ? (float)fmod(e.t * 2.4 * life, 6.2831853) : 0;
+    for (int side = -1; side <= 1; side += 2) {   /* each a line of dots, thinner to the tail */
+        for (int i = 0; i <= 44; i++) {
+            const float k = (float)i / 44, x = (float)side * (6.6f - 3.4f * k) * sinf(k * 9.4248f + .9f + .25f * life * sinf(phase + k * 5));
+            const float r = 1.55f - .8f * k;
+            disc(x, -4.5f + 18.5f * k, r, r, c);
+        }
+        const float x = (float)side * 6.6f * sinf(.9f + .25f * life * sinf(phase));
+        disc(x - (float)side * .6f, -5.2f, 2.3f, 1.8f, c);
+        disc(x - (float)side * .9f, -5.6f, .6f, .6f, g);
+    }
+}
+
 static void amphora(unsigned c, unsigned g, float life, const Emblem& e)
 {
     const char* body = "M-4,-9 C-11,-5 -10,6 -3,13 H3 C10,6 11,-5 4,-9Z";
@@ -640,7 +664,7 @@ static void anvil(unsigned c, unsigned, float life, const Emblem& e)
         }
 }
 
-static void (*const draw[])(unsigned, unsigned, float, const Emblem&) = { helmet, eye, shield, lyre, amphora, laurel, anvil };
+static void (*const draw[])(unsigned, unsigned, float, const Emblem&) = { helmet, eye, shield, lyre, caduceus, amphora, laurel, anvil };
 static void round_ends(void)
 {
     if (!s_round) s_f->CreateStrokeStyle(D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND), NULL, 0, &s_round);

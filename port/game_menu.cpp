@@ -501,13 +501,15 @@ static void paint(Canvas& c)
     text(c, ft, L"Athena-R", { m, U(14), w - m, U(44) }, C_GOLD, one);
     text(c, fs, L"L1  R1    PgUp  PgDn", { m, U(14), w - m, U(44) }, C_DIM, one | DT_RIGHT);
 
-    int x = m;
+    int x = m, gap = w - 2 * m;   /* the tabs from one edge to the other at most */
+    for (int t = 0; t < OPT_TABS; t++) gap -= text_w(c, fb, wide(T(athena_option_tab(t))));
+    gap = gap / (OPT_TABS - 1) < U(26) ? gap / (OPT_TABS - 1) : U(26);
     for (int t = 0; t < OPT_TABS; t++) {
         const std::wstring s = wide(T(athena_option_tab(t)));
         const int tw = text_w(c, fb, s);
         text(c, fb, s, { x, U(50), x + tw + 4, U(76) }, t == s_tab ? C_TEXT : C_DIM, DT_SINGLELINE | DT_VCENTER);
         if (t == s_tab) box(c, { x, U(78), x + tw, U(81) }, C_GOLD, s_u);
-        x += tw + U(26);
+        x += tw + gap;
     }
     box(c, { m, U(84), w - m, U(85) }, C_LINE, 0);
 

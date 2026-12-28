@@ -7,6 +7,18 @@
     {"addr": "0x0029A6B4", "fn": "athena_wide_f1", "note": "The same, f1 the aspect its vertical one is worked out by, the picture's"},
     {"addr": "0x0029A70C", "fn": "athena_wide_f31", "note": "The same, f31 the aspect of its own that a camera may have: the interface's 4:3"},
     {"addr": "0x0029A2C8", "fn": "athena_wide_f1", "note": "The projection made for the vertex programs (func_0029A21C): f1 the aspect, either one"},
-    {"addr": "0x0026E2E4", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"}
+    {"addr": "0x0026E2E4", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"},
+    {"addr": "0x00066BE8", "fn": "athena_cheat_hit", "note": "What hurts a character, r3, by how much, f1 (port/cheats.cpp)"},
+    {"addr": "0x0008FCE4", "fn": "athena_cheat_orbs_r9", "note": "Red orbs coming in: r9"},
+    {"addr": "0x00090058", "fn": "athena_cheat_orbs_f4", "note": "The same with health, magic and Rage: f4"},
+    {"addr": "0x000908F8", "fn": "athena_cheat_frame2", "note": "The meters on the screen, each frame of play"},
+    {"addr": "0x0011DBE0", "fn": "athena_qte_start", "note": "A quick time event's step begins: a timed press (port/qte.cpp)"},
+    {"addr": "0x0011D6B4", "fn": "athena_qte_start", "note": "The same, a repeated press"},
+    {"addr": "0x0011DA2C", "fn": "athena_auto_qte", "note": "A timed press looked at the controller: r5 the new presses, r9 the one wanted"},
+    {"addr": "0x0011DB00", "fn": "athena_auto_qte", "note": "The same for a turn of the stick: r3 which way it points"},
+    {"addr": "0x0011D3E4", "fn": "athena_auto_qte", "note": "A repeated press looked at the controller: r3 whether the one wanted is new"},
+    {"addr": "0x0010A1EC", "fn": "athena_auto_qte", "note": "A magic that grows with circle pressed again and again: r0 the new presses"},
+    {"addr": "0x0010A400", "fn": "athena_auto_qte", "note": "The same, once it is at its most"},
+    {"addr": "0x001177A0", "fn": "athena_auto_qte", "note": "The same, another magic"}
   ]
 }

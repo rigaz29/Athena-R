@@ -33,6 +33,15 @@ static const char* const k_icons_n[] = { "The device in use", "PlayStation", "Xb
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
+static const char* const k_taken[] = { "1", "0.5", "0.25", "0" };
+static const char* const k_taken_n[] = { "As in the game", "Half", "A quarter", "None" };
+static const char* const k_dealt[] = { "1", "2", "5", "kill" };
+static const char* const k_dealt_n[] = { "As in the game", "2x", "5x", "One hit" };
+static const char* const k_gain[] = { "1", "2", "3", "5", "10" };
+static const char* const k_gain_n[] = { "As in the game", "2x", "3x", "5x", "10x" };
+static const char* const k_qte[] = { "off", "mash", "all" };
+static const char* const k_qte_n[] = { "Off", "Repeated presses only", "All" };
+
 static const char* const k_after[] = { "return", "close" };
 static const char* const k_after_n[] = { "Come back", "Close" };
 
@@ -93,6 +102,21 @@ static const Option k_options[] = {
     { OPT_SYSTEM, "trophies", "notices", "on", 0, "Trophy notices",
       "A notice over the game when a trophy is earned. Without it they are earned all the same.", SWITCH },
 
+    { OPT_CHEATS, "cheats", "damage_taken", "1", 0, "Damage Kratos takes",
+      "None is infinite health. Deep falls and some scripted ends still kill.", LIST(k_taken, k_taken_n) },
+    { OPT_CHEATS, "cheats", "damage_dealt", "1", 0, "Damage Kratos deals",
+      "To enemies. With one hit, bosses take 5x, so that their fights run in order.", LIST(k_dealt, k_dealt_n) },
+    { OPT_CHEATS, "cheats", "orbs_gain", "1", 0, "Red orbs picked up",
+      "Each red orb that comes in counts for more.", LIST(k_gain, k_gain_n) },
+    { OPT_CHEATS, "cheats", "max_orbs", "off", 0, "Always the most red orbs",
+      "60,000 in God of War, 999,999 in God of War II. They stay in the save once the game is saved.", SWITCH },
+    { OPT_CHEATS, "cheats", "infinite_magic", "off", 0, "Infinite magic",
+      "Spells cost nothing. Kratos has to have one first.", SWITCH },
+    { OPT_CHEATS, "cheats", "infinite_rage", "off", 0, "Infinite Rage",
+      "Rage of the Gods or of the Titans is always full. Kratos has to have it first.", SWITCH },
+    { OPT_CHEATS, "cheats", "auto_qte", "off", 0, "Auto QTE",
+      "Quick time events answer themselves. You still press the button that starts a finisher.", LIST(k_qte, k_qte_n) },
+
     { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
       LIST(k_after, k_after_n) },
     { OPT_LAUNCHER, "launcher", "animations", "on", 0, "Launcher animations",
@@ -139,6 +163,6 @@ const char* athena_option_name(const Option& o, int value) { return o.names ? o.
 
 const char* athena_option_tab(int tab)
 {
-    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Saves", "Trophies" };
+    static const char* const names[OPT_TABS] = { "Graphics", "Display", "Controls", "System", "Cheats", "Saves", "Trophies" };
     return names[tab];
 }

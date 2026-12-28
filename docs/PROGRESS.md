@@ -119,9 +119,27 @@ They follow the controller or the keyboard in use (`input.button_icons`; `ATHENA
   1440p.
 - The interface is laid out for 4:3 and drawn as wide as the screen, so the games' discs are ovals; the pictures are drawn round.
 - The Collection's own menu is four pictures of the whole screen with the Cross painted in; the button in use is painted over it.
-- Not seen in play yet: the four large signs of quick time events. Their ids come from the files as the others' do, and the picture was
-  drawn in another button's place. The log has a line at the first one, `[icons] the first button of a quick time event`.
+- The large signs of quick time events are replaced too, in both games. Seen by starting events in a running game (see Cheats and
+  Auto QTE), not yet in a finisher.
 - Not tried: a real Xbox, PlayStation or Nintendo controller. The D-pad, the sticks, Start and Select stay the games' own drawings.
+
+## Cheats and Auto QTE
+
+`port/cheats.cpp` and `port/qte.cpp`, called by the lifted code at the places in `scripts/hooks_gow1.json` and `hooks_gow2.json`; the
+settings are `[cheats]`. `ATHENA_CHEAT_LOG=1` writes down each hit, orb and event.
+
+- All that hurts a character comes through one method (`func_000613A4`, `func_00066BE8`), so damage taken and dealt is one number there.
+- One hit: a boss takes 5x instead. God of War II's files say who is one (ordinary characters have 500 at most, bosses 730 and more).
+  In God of War the limit, 250, comes from the thirteen characters of the ship alone.
+- God of War's meter counts red orbs in 300s, so its 60,000 shows as 199.
+- Red orbs at 10x in God of War's first fight: 150 where the game's own count gave 15. In God of War II not yet seen at a pickup.
+- A quick time event is a timed press, a turn of the stick (which way it points, one after the other) or a repeated press. The first two
+  are answered after 0.3 s; the last from its start, for it is given up when no press came for 0.16 to 0.5 s.
+- Tried by turning a script task of a running game into the start of an event, and the game's own code took it from there: every kind in
+  both games ends as won, a repeated press after 1.3 s of the 3 it has. Off, nothing changes.
+- The magic of God of War II that grows with circle pressed again and again: 24 presses counted, none without.
+- Not tried: a whole finisher or boss, Rage (Kratos has none in the saves here), God of War's magics. Breaking free by other ways than
+  these events was not looked for.
 
 ## Compared with RPCS3
 

@@ -6,6 +6,17 @@
     {"addr": "0x00195900", "fn": "athena_wide_f0", "note": "The same, f0 the one of a camera with no lens"},
     {"addr": "0x00195930", "fn": "athena_wide_f1", "note": "The same, f1 the aspect its vertical one is worked out by"},
     {"addr": "0x00195278", "fn": "athena_wide_f8", "note": "The projection made for the vertex programs (func_001951CC): f8 the aspect, the picture's or the interface's 4:3"},
-    {"addr": "0x0016B8F0", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"}
+    {"addr": "0x0016B8F0", "fn": "athena_wide_layout", "note": "The interface laid out: f9 the tangent of its camera, as it is at 16:9 for this"},
+    {"addr": "0x000613A4", "fn": "athena_cheat_hit", "note": "What hurts a character, r3, by how much, f1 (port/cheats.cpp)"},
+    {"addr": "0x00072874", "fn": "athena_cheat_orbs_r4", "note": "Red orbs coming in: r4"},
+    {"addr": "0x00074A40", "fn": "athena_cheat_orbs_f3", "note": "The same with health and magic: f3"},
+    {"addr": "0x00076928", "fn": "athena_cheat_frame1", "note": "The meters on the screen, each frame of play"},
+    {"addr": "0x000E81FC", "fn": "athena_qte_start", "note": "A quick time event's step begins: a timed press (port/qte.cpp)"},
+    {"addr": "0x000E883C", "fn": "athena_qte_start", "note": "The same, a repeated press"},
+    {"addr": "0x000E860C", "fn": "athena_auto_qte", "note": "A timed press looked at the controller: r3 the new presses, r31 the one wanted"},
+    {"addr": "0x000E86DC", "fn": "athena_auto_qte", "note": "The same for a turn of the stick: r3 which way it points"},
+    {"addr": "0x000E7DE4", "fn": "athena_auto_qte", "note": "A repeated press looked at the controller: r0 the new presses, r9 the one wanted"},
+    {"addr": "0x000E7E18", "fn": "athena_auto_qte", "note": "How hard it was: r9"},
+    {"addr": "0x000EBFF0", "fn": "athena_auto_qte", "note": "A magic that grows with circle pressed again and again: r0 the new presses"}
   ]
 }
