@@ -24,6 +24,10 @@ baseline of God of War was of a picture without its fog. What was compared with 
 - The shaders are built before the first start (`port/shader_build.cpp`): 83 vertex and 57 fragment programs for all three
   programs, two seconds, again only for a new build or graphics driver. The games keep them in their ELFs as gzip files of effects
   (`gowshader.cfx`, 776 combinations of its switches, 55 different programs). `ATHENA_SHADER_BUILD=0` leaves it out.
+- F1, or L3 held, opens the settings over the running game or menu, in English or Indonesian (`port/game_menu.cpp`,
+  `port/options.cpp`, `port/lang/id.po`; from Origins-R). Tried in all three programs with keys and in God of War II with a pad's
+  reports: the picture's settings show while the game is held still, all but anisotropic filtering (it reaches the samplers, but both games ask for it themselves already and no difference was measured), and the choices go along from
+  the menu into a game. Not in it: the internal resolution, which the games' scene target of twice the width needs work for.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
@@ -56,6 +60,10 @@ baseline of God of War was of a picture without its fog. What was compared with 
   something close by, and its surface covered the screen. What lies before the near plane is clipped on a PS3: the system starts
   ZMIN_MAX_CONTROL at 1, neither game writes it, and the runtime started it at 0, a clamp. It starts at 1 now. The same walk gave
   9 such pictures before and none after. `RSX_DEPTH_CLIP=0` is the old way.
+
+- **Nothing drawn over a game held still was shown.** A present with no draws since the last is left out here, as it would show an
+  empty target, so the settings never came up and the question about going back only by its first frame, its cursor standing still.
+  `rsx_d3d12_backend_present_again` shows the last picture again, with what lies over it.
 
 ## Compared with RPCS3
 

@@ -29,6 +29,10 @@ python scripts/athena.py run gow1
 The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`. `run menu`, `run gow1`
 and `run gow2` start the three programs.
 
+F1, or L3 held for half a second, opens the settings over the running game, in English or Indonesian: scaling (FSR 1),
+sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
+F11 switches between a window and the whole screen, F12 takes a picture.
+
 In a game, Select and Start held together for a second, or Esc, ask whether to go back to the Collection's menu. In the menu
 they close the program.
 

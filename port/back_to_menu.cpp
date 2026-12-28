@@ -16,9 +16,9 @@
 #include "ppu_context.h"
 #include "../ps3recomp/libs/input/cellPad.h"
 #include "../ps3recomp/libs/system/sys_dialog.h"
-#include "../ps3recomp/libs/video/rsx_d3d12_backend.h"
 #include "ps3emu/ps3_settings.h"
 #include "back_to_menu.h"
+#include "game_menu.h"
 
 extern "C" int  ps3_savedata_busy(void);                  /* cellSaveData.c */
 extern "C" void athena_start_program(int program);    /* stubs.cpp */
@@ -27,11 +27,11 @@ extern "C" void     vm_write32(uint64_t a, uint32_t v);
 extern "C" uint64_t ppu_guest_call_ct(uint32_t code, uint32_t toc, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                                       uint64_t, uint64_t);
 
-enum { B_SELECT = 0x01, B_START = 0x08, HOLD_MS = 1000, KEY_REST_MS = 700, SAVE_WAIT_MS = 10000 };
+enum { B_SELECT = 0x01, B_START = 0x08, HOLD_MS = 1000, SAVE_WAIT_MS = 10000 };
 
 static volatile LONG s_asking;      /* the question's thread runs */
 static volatile LONG s_up;          /* and the player has not answered yet */
-static volatile LONG64 s_answered;  /* when they last did (GetTickCount64) */
+static int s_on;                    /* a game runs, not the menu */
 
 int athena_back_asking(void) { return s_up; }
 
@@ -39,17 +39,16 @@ static DWORD WINAPI ask(LPVOID)
 {
     int yes = 0;
     if (PS3SysDialog* d = (PS3SysDialog*)calloc(1, sizeof *d)) {
-        snprintf(d->title, sizeof d->title, "Back to the Menu");
-        snprintf(d->line[0], sizeof d->line[0], "What the game has not saved yet will be lost.");
-        snprintf(d->line[1], sizeof d->line[1], "Go back to the God of War Collection menu?");
+        athena_menu_text("Back to the Menu", d->title, sizeof d->title);
+        athena_menu_text("What the game has not saved yet will be lost.", d->line[0], sizeof d->line[0]);
+        athena_menu_text("Go back to the God of War Collection menu?", d->line[1], sizeof d->line[1]);
         d->nlines = 2;
-        snprintf(d->choice[0], sizeof d->choice[0], "Yes");
-        snprintf(d->choice[1], sizeof d->choice[1], "No");
+        athena_menu_text("Yes", d->choice[0], sizeof d->choice[0]);
+        athena_menu_text("No", d->choice[1], sizeof d->choice[1]);
         d->focus = 1;
         yes = ps3_sysdlg_ask(d, 1) == 0;
         free(d);
     }
-    InterlockedExchange64(&s_answered, (LONG64)GetTickCount64());
     InterlockedExchange(&s_up, 0);
     if (yes) {
         /* The title runs again by now, so a save it had begun gets written. */
@@ -78,8 +77,9 @@ static void open_question(void)
 }
 
 /* Every report of the pad's, on the title's thread, and on the frame clock's while the title is held. */
-static int pad(const u16* button)
+int athena_back_pad(const u16* button)
 {
+    if (!s_on) return 0;
     static SRWLOCK lock = SRWLOCK_INIT;
     static ULONGLONG since;     /* when both went down, 0 while they are not */
     static int done;            /* this hold has asked */
@@ -102,20 +102,17 @@ static int pad(const u16* button)
 }
 
 /* A key in the window, on its thread; the question takes Esc itself while it is up. */
-static int key(int vk)
+int athena_back_key(int vk, int again)
 {
-    if (vk != VK_ESCAPE) return 0;
-    /* The Esc that said no, still held, repeats. */
-    if (GetTickCount64() - (ULONGLONG)s_answered < KEY_REST_MS) InterlockedExchange64(&s_answered, (LONG64)GetTickCount64());
-    else open_question();
+    if (!s_on || vk != VK_ESCAPE) return 0;
+    if (!again) open_question();   /* not for the Esc that said no, or closed the menu over the game, still held */
     return 1;
 }
 
 void athena_back_start(void)
 {
     ps3_settings_default("system", "pad_quit", "off");   /* the same two buttons, and this question instead */
-    ps3_pad_set_filter(pad);
-    rsx_d3d12_backend_key_hook(key);
+    s_on = 1;
 }
 
 /* ---------------------------------------------------------------------------

@@ -1,0 +1,214 @@
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Sharp bilinear"
+msgstr "Bilinear tajam"
+
+msgid "Off"
+msgstr "Mati"
+
+msgid "Low"
+msgstr "Rendah"
+
+msgid "Medium"
+msgstr "Sedang"
+
+msgid "High"
+msgstr "Tinggi"
+
+msgid "Max"
+msgstr "Maksimal"
+
+msgid "As the games set it"
+msgstr "Bawaan game"
+
+msgid "Windowed"
+msgstr "Jendela"
+
+msgid "Borderless fullscreen"
+msgstr "Layar penuh tanpa bingkai"
+
+msgid "In the title bar"
+msgstr "Di bar judul"
+
+msgid "On screen"
+msgstr "Di layar"
+
+msgid "Controller and keyboard"
+msgstr "Kontroler dan keyboard"
+
+msgid "Controller only"
+msgstr "Kontroler saja"
+
+msgid "Keyboard only"
+msgstr "Keyboard saja"
+
+msgid "Cross"
+msgstr "Silang"
+
+msgid "Circle"
+msgstr "Lingkaran"
+
+msgid "Windows language"
+msgstr "Bahasa Windows"
+
+msgid "English"
+msgstr "Inggris"
+
+msgid "Scaling"
+msgstr "Penskalaan"
+
+msgid "How the picture is scaled to the window. The games draw at 720p; FSR 1 keeps edges sharper in a larger window."
+msgstr "Cara gambar disesuaikan ke jendela. Game menggambar di 720p; FSR 1 menjaga tepi lebih tajam di jendela yang lebih besar."
+
+msgid "FSR sharpening"
+msgstr "Penajaman FSR"
+
+msgid "The sharpening pass of FSR. Only with FSR 1 scaling."
+msgstr "Penajaman milik FSR. Hanya dengan penskalaan FSR 1."
+
+msgid "CAS sharpening"
+msgstr "Penajaman CAS"
+
+msgid "AMD's contrast adaptive sharpening, for bilinear and sharp bilinear scaling: crisper detail, edges not overdone."
+msgstr "Penajaman adaptif dari AMD, untuk penskalaan bilinear dan bilinear tajam: detail lebih tegas tanpa tepi berlebihan."
+
+msgid "Anti-aliasing"
+msgstr "Anti-aliasing"
+
+msgid "Smooths jagged edges after a frame is drawn, on top of the games' own."
+msgstr "Menghaluskan tepi bergerigi setelah gambar selesai, sebagai tambahan dari bawaan game."
+
+msgid "Anisotropic filtering"
+msgstr "Filter anisotropik"
+
+msgid "Sharper textures seen at an angle. The games filter so themselves already: a small difference, seen once the menu is closed."
+msgstr "Tekstur yang terlihat miring menjadi lebih tajam. Game sudah memakainya sendiri, jadi bedanya kecil, dan terlihat setelah menu ditutup."
+
+msgid "Colour vibrance"
+msgstr "Kecerahan warna"
+
+msgid "Livelier colours: the dull ones raised the most, strong ones far less."
+msgstr "Warna lebih hidup: yang pudar paling dinaikkan, yang sudah kuat jauh lebih sedikit."
+
+msgid "Contrast"
+msgstr "Kontras"
+
+msgid "Lit surfaces and highlights stand out more; deep shadows keep their detail."
+msgstr "Bagian terang lebih menonjol; detail di bayangan gelap tetap terjaga."
+
+msgid "Debanding"
+msgstr "Penghalus gradasi"
+
+msgid "Smooths the steps in dark gradients, fog and skies, with a fine grain."
+msgstr "Menghaluskan garis bertingkat pada gradasi gelap, kabut, dan langit."
+
+msgid "Window"
+msgstr "Mode layar"
+
+msgid "Borderless covers the whole screen. F11 switches it too."
+msgstr "Tanpa bingkai menutup seluruh layar. F11 juga menggantinya."
+
+msgid "Window size"
+msgstr "Ukuran jendela"
+
+msgid "In windowed mode. The window can also be dragged to any size."
+msgstr "Untuk mode jendela. Jendela juga bisa ditarik ke ukuran apa pun."
+
+msgid "TV border"
+msgstr "Bingkai TV"
+
+msgid "The black border the games leave around the picture on a PS3. Without it they fill the screen."
+msgstr "Bingkai hitam di sekeliling gambar seperti di PS3. Tanpanya, gambar memenuhi layar."
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "Wait for the display's refresh: no tearing."
+msgstr "Menunggu penyegaran layar: gambar tidak robek."
+
+msgid "Frame rate display"
+msgstr "Tampilan FPS"
+
+msgid "The frames drawn each second, in the window's title or over the game."
+msgstr "Jumlah gambar per detik, di judul jendela atau di atas game."
+
+msgid "Shader build indicator"
+msgstr "Penanda pembuatan shader"
+
+msgid "A spinner in the bottom left corner while new shaders are built."
+msgstr "Lingkaran berputar di kiri bawah selama shader baru dibuat."
+
+msgid "Device"
+msgstr "Perangkat"
+
+msgid "Which devices play the games. With the first, either one does at any time."
+msgstr "Perangkat untuk bermain. Dengan pilihan pertama, keduanya bisa dipakai kapan saja."
+
+msgid "Vibration"
+msgstr "Getaran"
+
+msgid "Controller rumble."
+msgstr "Getaran kontroler."
+
+msgid "Stick dead zone"
+msgstr "Zona mati stik"
+
+msgid "How far a stick moves before it counts."
+msgstr "Seberapa jauh stik digerakkan sebelum terbaca."
+
+msgid "Confirm button"
+msgstr "Tombol konfirmasi"
+
+msgid "The button that confirms in the system's own questions and in this menu."
+msgstr "Tombol untuk menyetujui pertanyaan sistem dan di menu ini."
+
+msgid "Menu language"
+msgstr "Bahasa menu"
+
+msgid "The language of this menu. The games themselves are in English."
+msgstr "Bahasa menu ini. Gamenya sendiri berbahasa Inggris."
+
+msgid "Mute in the background"
+msgstr "Senyap di latar belakang"
+
+msgid "No sound while another program's window is in front. The game runs on."
+msgstr "Tanpa suara selama jendela program lain di depan. Game tetap berjalan."
+
+msgid "On"
+msgstr "Hidup"
+
+msgid "Graphics"
+msgstr "Grafis"
+
+msgid "Display"
+msgstr "Tampilan"
+
+msgid "Controls"
+msgstr "Kontrol"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Takes effect the next time a game starts."
+msgstr "Berlaku saat game dimulai berikutnya."
+
+msgid "Changes are kept. F1, Esc or L3 held goes back to the game."
+msgstr "Perubahan disimpan. F1, Esc, atau tahan L3 untuk kembali ke game."
+
+msgid "Back to the Menu"
+msgstr "Kembali ke Menu"
+
+msgid "What the game has not saved yet will be lost."
+msgstr "Kemajuan yang belum disimpan akan hilang."
+
+msgid "Go back to the God of War Collection menu?"
+msgstr "Kembali ke menu God of War Collection?"
+
+msgid "Yes"
+msgstr "Ya"
+
+msgid "No"
+msgstr "Tidak"

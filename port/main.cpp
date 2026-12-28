@@ -20,6 +20,7 @@
 #include "diag.h"
 #include "version.h"
 #include "back_to_menu.h"
+#include "game_menu.h"
 #include "shader_build.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
 #include "ps3emu/ps3_ftrace.h"    /* ps3_ft_dump: write a PS3_FTRACE trace on quitting */
@@ -93,6 +94,7 @@ void     ps3_pad_filter_read(void);
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
 extern "C" void rsx_d3d12_backend_present(void);
+extern "C" void rsx_d3d12_backend_present_again(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
 extern "C" void rsx_d3d12_backend_record_ahead(void);
 #  define rsx_backend_init    rsx_d3d12_backend_init
@@ -134,9 +136,10 @@ extern "C" unsigned ppu_boot_frames_presented(void)
     return (unsigned)g_frames_presented;
 }
 
-static void present_guest_frame(void)
+static void present_guest_frame(bool again = false)
 {
-    rsx_backend_present();
+    if (again) rsx_d3d12_backend_present_again();
+    else rsx_backend_present();
     /* This thread increments and guest threads read, so interlocked rather
      * than a volatile ++, which on arm64 is neither atomic nor a fence. */
     InterlockedIncrement(&g_frames_presented);
@@ -164,6 +167,7 @@ static void rsx_window_check(void)
 {
     if (rsx_backend_pump() == 0) return;
     fprintf(stderr, "[rsx] window closed, exiting\n");
+    athena_menu_quit();
     if (g_ps3_ft.buf) ps3_ft_dump();   /* a PS3_FTRACE trace is written at exit, which terminating skips */
     fflush(stdout);
     fflush(stderr);
@@ -205,21 +209,22 @@ static DWORD WINAPI frame_clock(LPVOID program)
      * flip_min_us. Nothing drains while it waits, so the frame presented when it is
      * released is still exactly that frame. */
     int held = 0;
-    /* The question of back_to_menu.cpp holds the title still: at its next flip, which is not completed until it is
-     * answered. The picture is presented again meanwhile, for the question on it; there are no vblanks and no sound.
+    /* The menu over the game (game_menu.cpp) and the question of back_to_menu.cpp hold the title still: at its next flip,
+     * which is not completed until they are gone. The picture is presented again meanwhile, for what is on it; there are no
+     * vblanks and no sound.
      * A movie runs on a clock of its own and is let be. */
     bool paused = false;
     ULONGLONG paused_shown = 0;
 
     for (;;) {
-        const bool hold = athena_back_asking() && !cellVdec_playing();
+        const bool hold = (athena_menu_open() || athena_back_asking()) && !cellVdec_playing();
         if (hold && held && rsx_ok) {
             if (!paused) ps3_audio_quiet(1);
             paused = true;
             if (clock_us() - paused_shown >= flip_min_us) {
                 paused_shown = clock_us();
                 ps3_pad_filter_read();   /* the title reads no pad now */
-                present_guest_frame();
+                present_guest_frame(true);
             }
             rsx_window_check();
             Sleep(1);
@@ -475,6 +480,7 @@ int main(int argc, char** argv)
     printf("=== Athena-R %s: %s ===\n", ATHENA_VERSION, game);
     pc_line();
     athena_shaders_ready();
+    athena_menu_start();
 
     if (!game_module_load(game)) return 1;
     if (!alloc_guest_vm()) {
