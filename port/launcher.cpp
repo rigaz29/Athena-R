@@ -49,7 +49,7 @@ enum { P_PLAY, P_GRAPHICS, P_DISPLAY, P_CONTROLS, P_SAVES, P_TROPHIES, P_SYSTEM,
 static const char* const k_pages[P_N] = { "Play", "Graphics", "Display", "Controls", "Saves", "Trophies", "System" };
 static const int k_emblems[P_N] = { EMBLEM_HELMET, EMBLEM_EYE, EMBLEM_SHIELD, EMBLEM_LYRE, EMBLEM_AMPHORA, EMBLEM_LAUREL, EMBLEM_ANVIL };
 /* What an item does; its number says to what. */
-enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY };
+enum { I_PAGE, I_GAME, I_PLAY, I_PRESET, I_OPTION, I_RESET, I_DISC, I_SAVES, I_LOGS, I_SET, I_COPY, I_TROPHY, I_KEYS, I_KEY, I_KEYS_RESET, I_BACK };
 /* WM_PADS: the controllers' buttons held now and a PS3_PAD_KIND_*. The timer sends it; so can a test. */
 enum { WM_SHOWN = WM_APP + 1, WM_ENDED, WM_DISC, WM_PADS };
 
@@ -82,6 +82,9 @@ static std::vector<SaveCopy> s_saves[SAVES_GAMES];
 static int s_sure = -1;                  /* the copy asked for once */
 static const char* s_said;               /* what became of it */
 static bool s_said_bad;
+static bool s_keys;                      /* Controls shows its second page, the keyboard's keys */
+static int s_keys_from;                  /* where it was chosen from */
+static int s_capture = -1;               /* the button that waits for a key */
 static std::wstring s_card;              /* the graphics card */
 
 static ID2D1Factory* s_d2d;
@@ -666,12 +669,113 @@ static float draw_link(float y, int what, const char* label, const std::wstring&
 
 static int page_tab(void) { return s_page == P_GRAPHICS ? OPT_GRAPHICS : s_page == P_DISPLAY ? OPT_DISPLAY : s_page == P_CONTROLS ? OPT_CONTROLS : OPT_SYSTEM; }
 
+/* A key's name as a key's top has it. */
+static std::wstring key_top(const std::string& name)
+{
+    static const struct { const char* name; const wchar_t* s; } k[] = {
+        { "Up", L"\u2191" }, { "Down", L"\u2193" }, { "Left", L"\u2190" }, { "Right", L"\u2192" }, { "Comma", L"," }, { "Period", L"." },
+        { "Minus", L"-" }, { "Equals", L"=" }, { "Semicolon", L";" }, { "Slash", L"/" }, { "Grave", L"`" }, { "LBracket", L"[" },
+        { "RBracket", L"]" }, { "Backslash", L"\\" }, { "Quote", L"'" }, { "NumPlus", L"Num +" }, { "NumMinus", L"Num -" },
+        { "NumMultiply", L"Num *" }, { "NumDivide", L"Num /" }, { "NumDot", L"Num ." },
+    };
+    for (const auto& e : k) if (name == e.name) return e.s;
+    if (name == "MouseLeft") return tr("Left click");
+    if (name == "MouseRight") return tr("Right click");
+    if (name == "MouseMiddle") return tr("Middle click");
+    std::wstring s;   /* PageUp: Page Up */
+    for (size_t i = 0; i < name.size(); i++) {
+        const bool next = i && name.size() > 3 && ((name[i] >= 'A' && name[i] <= 'Z') || (name[i] >= '0' && name[i] <= '9'));
+        if (next) s += L' ';
+        s += (wchar_t)name[i];
+    }
+    return s;
+}
+
+/* The names in a line of [keyboard]. */
+static std::vector<std::string> keys_of(int i)
+{
+    const Key& k = *athena_key(i);
+    std::vector<std::string> v;
+    for (const char* s = ps3_settings_str("keyboard", k.key, NULL, k.def); *s;) {
+        while (*s == ' ' || *s == ',') s++;
+        const char* e = s;
+        while (*e && *e != ',') e++;
+        const char* t = e;
+        while (t > s && t[-1] == ' ') t--;
+        if (t > s) v.emplace_back(s, t);
+        s = e;
+    }
+    return v;
+}
+
+static float corner_button(float right, int what, const char* name)
+{
+    const std::wstring s = tr(name);
+    const D2D1_RECT_F r = R(right - width(s, s_f_bold) - 32, TITLE + 8, right, TITLE + 42);
+    const bool hot = item(r, what, 0);
+    button(r, s, glide(s_shown, what, 0, hot));
+    mark(r, hot);
+    return r.left - 10;
+}
+
+/* The second page of Controls: every button with its keys, drawn as such. One that does two things is red. */
+static void draw_keys(void)
+{
+    const int n = athena_key_count(), half = n / 2;
+    std::map<std::string, int> uses;
+    bool twice = false;
+    for (int i = 0; i < n; i++) for (const std::string& s : keys_of(i)) twice |= ++uses[s] > 1;
+    title(tr("Keyboard"), tr(s_capture >= 0 ? "Press the new key. Esc: cancel. Delete: no key."
+                             : twice ? "A red key is used twice." : "Choose a button, then press its new key."),
+          s_capture >= 0 ? C_GOLD : twice ? C_RED : C_MUTED);
+    const float cw = (X1 - X0 - 48) / 2, h = 42;
+    for (int i = 0; i < n; i++) {
+        const Enter e(1 + i % half);
+        const float x = X0 + (cw + 48) * (float)(i / half), y = TOP + h * (float)(i % half), mid = y + h / 2;
+        const D2D1_RECT_F r = R(x - 14, y, x + cw + 14, y + h);
+        const bool wait = s_capture == i, hot = item(r, I_KEY, i);
+        const float k = glide(s_shown, I_KEY, i, hot || wait);
+        box(R(x, y, x + cw, y + 1), C_LINE);
+        if (i % half == half - 1) box(R(x, y + h, x + cw, y + h + 1), C_LINE);
+        if (k > 0) {
+            box(R(r.left, y, r.left + (r.right - r.left) * (.7f + .3f * k), y + h), C_HOT, 0, k);
+            box(R(r.left, mid - h / 2 * k, r.left + 3, mid + h / 2 * k), C_GOLD);
+        }
+        text(tr(athena_key(i)->label), s_f_text, R(x + 6 * k, y, x + cw, y + h), C_TEXT);
+        float right = x + cw;
+        if (wait) {
+            const float p = s_moves ? .5f + .5f * sinf((float)fmod(s_t * 5, 6.2831853)) : 1;
+            const std::wstring s = tr("Press a key...");
+            const D2D1_RECT_F c = R(right - width(s, s_f_bold) - 24, y + 7, right, y + h - 7);
+            s_rt->DrawRoundedRectangle(D2D1::RoundedRect(c, 5, 5), ink(C_GOLD, .35f + .65f * p), 1.6f);
+            text(s, s_f_bold, c, C_GOLD, CENTRE);
+            continue;
+        }
+        const std::vector<std::string> v = keys_of(i);
+        if (v.empty()) text(L"\u2013", s_f_bold, R(x, y, right, y + h), C_DIM, RIGHT);
+        for (size_t j = v.size(); j-- > 0;) {
+            const std::wstring s = key_top(v[j]);
+            const bool red = uses[v[j]] > 1;
+            const D2D1_RECT_F c = R(right - fmaxf(width(s, s_f_chip) + 18, 30), y + 7, right, y + h - 7);
+            box(c, red ? C_RED : blend(C_LINE, C_GOLD, k * .8f), 5);
+            box(R(c.left + 1.2f, c.top + 1.2f, c.right - 1.2f, c.bottom - 3.6f), blend(C_BUTTON, C_BUTTON_HOT, k), 4);
+            text(s, s_f_chip, R(c.left, c.top, c.right, c.bottom - 2.5f), red ? C_RED : C_TEXT, CENTRE);
+            right = c.left - 6;
+        }
+    }
+    const Enter e(half + 1);
+    corner_button(corner_button(X1, I_KEYS_RESET, "Defaults"), I_BACK, "Back");
+}
+
 static void draw_settings(void)
 {
+    if (s_shown == P_CONTROLS && s_keys) { draw_keys(); return; }
     static const int tabs[P_N] = { 0, OPT_GRAPHICS, OPT_DISPLAY, OPT_CONTROLS, 0, 0, OPT_SYSTEM };
     title(tr(k_pages[s_shown]));
     int at = 1;
-    float y = draw_options(tabs[s_shown], TOP, at);
+    float y = TOP;
+    if (s_shown == P_CONTROLS) y = draw_link(y, I_KEYS, "Keyboard", tr("Which key is which button."), "Keys...", at);
+    y = draw_options(tabs[s_shown], y, at);
     if (s_shown == P_SYSTEM) {
         y = draw_options(OPT_LAUNCHER, y, at);
         const wchar_t* p = session_disc_path();
@@ -681,11 +785,7 @@ static void draw_settings(void)
     }
     const Enter e(at);
     box(R(X0, y, X1, y + 1), C_LINE);
-    const std::wstring s = tr("Defaults");
-    const D2D1_RECT_F r = R(X1 - width(s, s_f_bold) - 32, TITLE + 8, X1, TITLE + 42);
-    const bool hot = item(r, I_RESET, 0);
-    button(r, s, glide(s_shown, I_RESET, 0, hot));
-    mark(r, hot);
+    corner_button(X1, I_RESET, "Defaults");
 }
 
 /* The two games side by side in a list page's head. */
@@ -795,7 +895,7 @@ static void draw_trophies(void)
 /* What the buttons do on these pages, for whoever uses them. */
 static void draw_hints(void)
 {
-    if (!s_keys_used) return;
+    if (!s_keys_used || s_capture >= 0) return;
     const float y = H - 17;
     float x = X0;
     const struct { int b; const char* s; } h[] = { { B_OK, "Choose" }, { B_BACK, "Back" }, { B_X, "Defaults" } };
@@ -924,11 +1024,24 @@ static void progress_read(void)
     for (int i = 0; i < SAVES_GAMES; i++) s_saves[i] = athena_saves_read(i);
 }
 
+/* Controls and its second page, either way. */
+static void show_keys(bool on)
+{
+    s_capture = -1;
+    if (on == s_keys) return;
+    s_keys = on;
+    s_way = on ? 1 : -1;
+    s_in = 0;
+    if (on) s_keys_from = s_focus[P_CONTROLS];
+    s_focus[P_CONTROLS] = on ? 0 : s_keys_from;
+}
+
 static void page(int p)
 {
     s_sure = -1;
     s_said = NULL;
-    if (p == s_page) return;
+    if (p == s_page) { show_keys(false); return; }
+    if (s_page == P_CONTROLS && s_keys) { s_keys = false; s_capture = -1; s_focus[P_CONTROLS] = s_keys_from; }
     s_way = s_page == P_PLAY || p == P_PLAY ? 0 : p > s_page ? 1 : -1;
     s_page = p;
     s_in = 0;
@@ -1094,6 +1207,13 @@ static void open_folder(std::wstring d)
     ShellExecuteW(s_hwnd, L"open", d.c_str(), NULL, NULL, SW_SHOWNORMAL);
 }
 
+static void set_key(const char* name)
+{
+    ps3_settings_change("keyboard", athena_key(s_capture)->key, name);
+    s_capture = -1;
+    keep();
+}
+
 /* by: -1 or 1 for left and right on it, 0 for a click or Enter. */
 static void act(const Item& it, int by)
 {
@@ -1123,6 +1243,13 @@ static void act(const Item& it, int by)
     case I_LOGS: open_folder(std::wstring(session_home()) + L"\\logs"); break;
     case I_SET: choose_set(by ? s_set + by : (s_set + 1) % TROPHY_SETS); break;
     case I_COPY: put_back(it.n); break;
+    case I_KEYS: show_keys(true); break;
+    case I_KEY: s_capture = it.n; break;
+    case I_KEYS_RESET:
+        for (int i = 0; i < athena_key_count(); i++) ps3_settings_change("keyboard", athena_key(i)->key, athena_key(i)->def);
+        keep();
+        break;
+    case I_BACK: show_keys(false); break;
     }
 }
 
@@ -1161,11 +1288,11 @@ static void key(int k, int kind)
     if (k == K_PREV || k == K_NEXT) {
         page((s_page + (k == K_NEXT ? 1 : P_N - 1)) % P_N);
     } else if (k == K_BACK) {
-        page(P_PLAY);
+        page(s_keys ? P_CONTROLS : P_PLAY);
     } else if (k == K_DEFAULTS || k == K_PRESET) {
         for (int i = 0; i < s_own; i++) {
             const Item it = s_items[(size_t)i];
-            if (k == K_DEFAULTS && it.what == I_RESET) { act(it, 0); break; }
+            if (k == K_DEFAULTS && (it.what == I_RESET || it.what == I_KEYS_RESET)) { act(it, 0); break; }
             if (k == K_PRESET && it.what == I_PRESET) { act({ it.r, I_PRESET, (preset_now() + 1) % 3 }, 0); break; }
         }
     } else if (s_own && (!first || (!f && s_items[0].what == I_PLAY))) {   /* else the first press only shows where one is */
@@ -1201,7 +1328,12 @@ static void pads(unsigned b, int kind)
     } else {
         return;
     }
-    if (k) key(k, kind);
+    if (s_capture < 0) {
+        if (k) key(k, kind);
+    } else if (k == K_BACK) {   /* it is a key of the keyboard that is waited for */
+        s_capture = -1;
+        redraw();
+    }
 }
 
 static void poll_pads(void)
@@ -1324,7 +1456,14 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
             redraw();
         }
         return 0;
-    case WM_LBUTTONDOWN: {
+    case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN: case WM_XBUTTONDOWN: {
+        if (s_capture >= 0) {
+            set_key(m == WM_LBUTTONDOWN ? "MouseLeft" : m == WM_RBUTTONDOWN ? "MouseRight" : m == WM_MBUTTONDOWN ? "MouseMiddle"
+                    : HIWORD(w) == XBUTTON1 ? "Mouse4" : "Mouse5");
+            redraw();
+            return 0;
+        }
+        if (m != WM_LBUTTONDOWN) return 0;
         s_kind = PS3_PAD_KIND_NONE;
         const D2D1_POINT_2F p = { (float)GET_X_LPARAM(l) / s_scale, (float)GET_Y_LPARAM(l) / s_scale };
         redraw();
@@ -1344,7 +1483,22 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
         }
         return 0;
     }
+    case WM_SYSKEYDOWN:   /* F10 */
+        if (s_capture < 0) break;
+        [[fallthrough]];
     case WM_KEYDOWN: {
+        if (s_capture >= 0) {
+            if (l & (1 << 30)) return 0;   /* the one that chose the line, still held */
+            if (w == VK_SHIFT) w = MapVirtualKeyW((UINT)(l >> 16) & 0xFF, MAPVK_VSC_TO_VK_EX);
+            if (w == VK_CONTROL) w = l & (1 << 24) ? VK_RCONTROL : VK_LCONTROL;
+            const char* n = w == VK_F1 || w == VK_F12 ? NULL : ps3_pad_key_name((int)w);   /* the menu's and the screenshot's */
+            if (w == VK_ESCAPE) s_capture = -1;
+            else if (w == VK_DELETE) set_key("");
+            else if (n) set_key(n);
+            else MessageBeep(MB_OK);
+            redraw();
+            return 0;
+        }
         if (l & (1 << 30) && (w == VK_RETURN || w == VK_SPACE)) return 0;   /* held since the game */
         const int k = w == VK_UP ? K_UP : w == VK_DOWN ? K_DOWN : w == VK_LEFT ? K_LEFT : w == VK_RIGHT ? K_RIGHT : w == VK_RETURN || w == VK_SPACE ? K_OK
                     : w == VK_ESCAPE ? K_BACK : w == VK_PRIOR ? K_PREV : w == VK_NEXT ? K_NEXT : K_NONE;

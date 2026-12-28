@@ -37,6 +37,12 @@ F1, or L3 held for half a second, opens the settings over the running game, in E
 resolution (720p to 4K, from the next start), scaling (FSR 1), sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
 The Saves tab lists copies of earlier saves, the last 20 of each game, and puts one back from the Collection's menu or the launcher.
 The last tab lists the trophies of both games; a notice shows as one is earned.
+
+The keyboard plays beside a controller: W A S D for the left stick, the arrows for the right one, Space for Cross, J or the left mouse
+button for Square, K or the right one for Triangle, L or F for Circle, Left Shift, E, Q and R for L1, R1, L2 and R2, C and V for L3 and
+R3, 1 to 4 for the D-pad, Enter for Start, Tab for Select. The launcher changes them under Controls, Keyboard. The buttons the games show
+are those of what is played with: Xbox's, Nintendo's, the keys, or the PlayStation ones they have.
+
 F11 switches between a window and the whole screen, F12 takes a picture.
 
 In a game, Select and Start held together for a second, or Esc, ask whether to go back to the Collection's menu. In the menu

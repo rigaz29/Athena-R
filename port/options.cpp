@@ -28,6 +28,8 @@ static const char* const k_dz[] = { "0.10", "0.15", "0.20", "0.24", "0.30", "0.3
 static const char* const k_dz_n[] = { "10%", "15%", "20%", "24%", "30%", "35%", "40%" };
 static const char* const k_enter[] = { "cross", "circle" };
 static const char* const k_enter_n[] = { "Cross", "Circle" };
+static const char* const k_icons[] = { "auto", "playstation", "xbox", "nintendo", "keyboard" };
+static const char* const k_icons_n[] = { "The device in use", "PlayStation", "Xbox", "Nintendo", "Keyboard" };
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
@@ -79,6 +81,9 @@ static const Option k_options[] = {
     { OPT_CONTROLS, "input", "enter_button", "cross", 1, "Confirm button",
       "The button that confirms in the system's own questions and in this menu.", LIST(k_enter, k_enter_n) },
 
+    { OPT_CONTROLS, "input", "button_icons", "auto", 0, "Button pictures",
+      "The buttons the games show. With the first they follow the controller or keyboard played with.", LIST(k_icons, k_icons_n) },
+
     { OPT_SYSTEM, "system", "menu_language", "auto", 0, "Menu language",
       "The language of this menu. The games themselves are in English.", LIST(k_uilang, k_uilang_n) },
     { OPT_SYSTEM, "system", "mute_background", "off", 0, "Mute in the background",
@@ -91,6 +96,25 @@ static const Option k_options[] = {
     { OPT_LAUNCHER, "launcher", "animations", "on", 0, "Launcher animations",
       "The living worlds and the movement between the pages. Off: a still picture, drawn only when something changes.", SWITCH },
 };
+
+/* The camera of both games is their own: the right stick is the roll. */
+static const Key k_keys[] = {
+    { "lstick_up", "Left stick up", "W" },        { "lstick_down", "Left stick down", "S" },
+    { "lstick_left", "Left stick left", "A" },    { "lstick_right", "Left stick right", "D" },
+    { "rstick_up", "Right stick up", "Up" },      { "rstick_down", "Right stick down", "Down" },
+    { "rstick_left", "Right stick left", "Left" }, { "rstick_right", "Right stick right", "Right" },
+    { "up", "D-pad up", "1" },                    { "right", "D-pad right", "2" },
+    { "down", "D-pad down", "3" },                { "left", "D-pad left", "4" },
+    { "cross", "Cross", "Space" },                { "circle", "Circle", "L, F" },
+    { "square", "Square", "J, MouseLeft" },       { "triangle", "Triangle", "K, MouseRight" },
+    { "l1", "L1", "LShift" },                     { "r1", "R1", "E" },
+    { "l2", "L2", "Q" },                          { "r2", "R2", "R" },
+    { "l3", "L3", "C" },                          { "r3", "R3", "V" },
+    { "start", "Start", "Enter" },                { "select", "Select", "Tab" },
+};
+
+int athena_key_count(void) { return (int)(sizeof k_keys / sizeof k_keys[0]); }
+const Key* athena_key(int i) { return &k_keys[i]; }
 
 int athena_option_count(void) { return (int)(sizeof k_options / sizeof k_options[0]); }
 const Option* athena_option(int i) { return &k_options[i]; }

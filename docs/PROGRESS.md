@@ -92,6 +92,23 @@ baseline of God of War was of a picture without its fog. What was compared with 
   samples, at any size. The half pixel in the viewports' offsets is one of the larger target's pixels now, not of the guest's, or the
   first row and column stay undrawn.
 
+## The buttons on the screen
+
+They follow the controller or the keyboard in use (`input.button_icons`; `ATHENA_BUTTON_ICONS=cycle` goes through all four sets).
+
+- The games have no pictures of buttons to replace: a button is a shadow, a disc and a sign, each a mesh in one colour, and a shoulder
+  button a plate with letters of the font. `rsx_shape_hook.h` in the runtime names such a draw by a hash of its first corners and lets
+  the port take back the draws of a complete button and draw a picture in their place, with the game's own program and matrix.
+- The render thread takes records as they are made; with the hook on, the last four of a batch are held back for this.
+- Only R_Perm and R_Shell (God of War), R_PermA and R_ShellA (God of War II) hold these shapes, of all 510 WADs. Their ids are the table
+  in `port/button_icons.cpp`.
+- Seen in both games: the title, the load screen, a prompt at a save point, the Power Up screen, also dimmed behind a message and at
+  1440p.
+- The Collection's own menu is four pictures of the whole screen with the Cross painted in; the button in use is painted over it.
+- Not seen in play yet: the four large signs of quick time events. Their ids come from the files as the others' do, and the picture was
+  drawn in another button's place. The log has a line at the first one, `[icons] the first button of a quick time event`.
+- Not tried: a real Xbox, PlayStation or Nintendo controller. The D-pad, the sticks, Start and Select stay the games' own drawings.
+
 ## Compared with RPCS3
 
 `tools/rpcs3_run.py` runs the disc and the update in RPCS3 from `gamedata/rpcs3cmp`, a folder of its own with copies of the

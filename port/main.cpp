@@ -22,7 +22,9 @@
 #include "version.h"
 #include "back_to_menu.h"
 #include "game_menu.h"
+#include "button_icons.h"
 #include "launcher.h"
+#include "options.h"
 #include "session.h"
 #include "shader_build.h"
 #include "trophies.h"
@@ -406,6 +408,7 @@ static void load_settings(void)
     }
     ps3_settings_load(path);
     ps3_settings_default("display", "window_size", "1280x720");
+    for (int i = 0; i < athena_key_count(); i++) ps3_settings_default("keyboard", athena_key(i)->key, athena_key(i)->def);
     /* A draw whose shader is still being built waits for it: left out, things blink away the first time they are lit.
      * Nearly none has to: they are built before the first start (shader_build.cpp). */
     ps3_settings_default("graphics", "shader_wait", "full");
@@ -494,6 +497,7 @@ int main(int argc, char** argv)
     printf("=== Athena-R %s: %s ===\n", ATHENA_VERSION, game);
     pc_line();
     athena_shaders_ready();
+    athena_icons_start(program);
     athena_menu_start(program);
     if (program) athena_trophies_start(program);
 

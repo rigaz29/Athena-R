@@ -15,6 +15,11 @@ struct Option {
     int n;
 };
 
+/* A button of the controller and its keys: the line of [keyboard] (cellPad.c reads it), up to four names with commas. */
+struct Key { const char *key, *label, *def; };
+int athena_key_count(void);
+const Key* athena_key(int i);
+
 int athena_option_count(void);
 const Option* athena_option(int i);
 const char* athena_option_tab(int tab);

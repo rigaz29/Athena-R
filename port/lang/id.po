@@ -464,3 +464,90 @@ msgstr "%d dari %d"
 
 msgid "Close"
 msgstr "Tutup"
+
+msgid "Keys..."
+msgstr "Tombol..."
+
+msgid "Which key is which button."
+msgstr "Tombol keyboard mana untuk tombol yang mana."
+
+msgid "Choose a button, then press its new key."
+msgstr "Pilih satu tombol, lalu tekan tombol keyboard barunya."
+
+msgid "Press the new key. Esc: cancel. Delete: no key."
+msgstr "Tekan tombol barunya. Esc: batal. Delete: kosongkan."
+
+msgid "A red key is used twice."
+msgstr "Tombol merah dipakai dua kali."
+
+msgid "Press a key..."
+msgstr "Tekan tombol..."
+
+msgid "Left click"
+msgstr "Klik kiri"
+
+msgid "Right click"
+msgstr "Klik kanan"
+
+msgid "Middle click"
+msgstr "Klik tengah"
+
+msgid "Button pictures"
+msgstr "Gambar tombol"
+
+msgid "The buttons the games show. With the first they follow the controller or keyboard played with."
+msgstr "Tombol yang tampil di dalam game. Pilihan pertama mengikuti kontroler atau keyboard yang dipakai."
+
+msgid "The device in use"
+msgstr "Perangkat yang dipakai"
+
+msgid "PlayStation"
+msgstr "PlayStation"
+
+msgid "Xbox"
+msgstr "Xbox"
+
+msgid "Nintendo"
+msgstr "Nintendo"
+
+msgid "Left stick up"
+msgstr "Stik kiri atas"
+
+msgid "Left stick down"
+msgstr "Stik kiri bawah"
+
+msgid "Left stick left"
+msgstr "Stik kiri ke kiri"
+
+msgid "Left stick right"
+msgstr "Stik kiri ke kanan"
+
+msgid "Right stick up"
+msgstr "Stik kanan atas"
+
+msgid "Right stick down"
+msgstr "Stik kanan bawah"
+
+msgid "Right stick left"
+msgstr "Stik kanan ke kiri"
+
+msgid "Right stick right"
+msgstr "Stik kanan ke kanan"
+
+msgid "D-pad up"
+msgstr "D-pad atas"
+
+msgid "D-pad right"
+msgstr "D-pad kanan"
+
+msgid "D-pad down"
+msgstr "D-pad bawah"
+
+msgid "D-pad left"
+msgstr "D-pad kiri"
+
+msgid "Square"
+msgstr "Kotak"
+
+msgid "Triangle"
+msgstr "Segitiga"
