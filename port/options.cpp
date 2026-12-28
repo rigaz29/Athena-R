@@ -6,6 +6,8 @@
 #include <string.h>
 
 static const char* const k_onoff[] = { "off", "on" };
+static const char* const k_rscale[] = { "1", "1.5", "2", "3", "native" };
+static const char* const k_rscale_n[] = { "720p, as the games draw", "1080p", "1440p", "4K", "The window's, at the start" };
 static const char* const k_scale[] = { "bilinear", "sharp", "fsr1" };
 static const char* const k_scale_n[] = { "Bilinear", "Sharp bilinear", "AMD FSR 1" };
 static const char* const k_level[] = { "off", "low", "medium", "high", "max" };
@@ -32,8 +34,10 @@ static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa
 #define LIST(v, n) v, n, (int)(sizeof v / sizeof v[0])
 #define SWITCH k_onoff, 0, 2
 static const Option k_options[] = {
+    { OPT_GRAPHICS, "graphics", "render_scale", "1", 1, "Internal resolution",
+      "What the scene is drawn at. Higher is sharper and costs the graphics card more.", LIST(k_rscale, k_rscale_n) },
     { OPT_GRAPHICS, "graphics", "scaling", "bilinear", 0, "Scaling",
-      "How the picture is scaled to the window. The games draw at 720p; FSR 1 keeps edges sharper in a larger window.",
+      "How the picture is scaled to the window. FSR 1 keeps edges sharper where the window is larger than the internal resolution.",
       LIST(k_scale, k_scale_n) },
     { OPT_GRAPHICS, "graphics", "sharpening", "high", 0, "FSR sharpening",
       "The sharpening pass of FSR. Only with FSR 1 scaling.", LIST(k_level, k_level_n) },

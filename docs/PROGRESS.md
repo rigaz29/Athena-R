@@ -27,8 +27,13 @@ baseline of God of War was of a picture without its fog. What was compared with 
 - F1, or L3 held, opens the settings over the running game or menu, in English or Indonesian (`port/game_menu.cpp`,
   `port/options.cpp`, `port/lang/id.po`; from Origins-R). Tried in all three programs with keys and in God of War II with a pad's
   reports: the picture's settings show while the game is held still, all but anisotropic filtering (it reaches the samplers, but both games ask for it themselves already and no difference was measured), and the choices go along from
-  the menu into a game. Not in it: the internal resolution, which the games' scene target of twice the width needs work for.
-- Lines (sparks) are drawn one pixel wide, whatever width the game sets.
+  the menu into a game.
+- The internal resolution (`graphics.render_scale`: 1, 1.5, 2, 3 or `native`, the window's when the game starts) draws the scene, its
+  depth and the 2D at 720p times that; the blurred copies of the glow stay as the games size them. Tried in the first save points
+  and first fights of both games: over the same scripted scenes 720p and 4K differ by about 1 of 255 in mean brightness. On the
+  RX 6700 XT 1440p holds 60 a second in God of War's first fight; at 4K, two samples a pixel make the scene 7680x2160, and with
+  enemies close to the camera a frame takes up to 20 ms: 40 to 57 a second for moments. The next start takes a change.
+- Lines (sparks) are drawn one pixel wide, whatever width the game sets: thinner the higher the internal resolution.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
   (`port/back_to_menu.cpp`): a question that holds the game still, but not a movie. The menu then comes up in a second or two,
@@ -64,6 +69,11 @@ baseline of God of War was of a picture without its fog. What was compared with 
 - **Nothing drawn over a game held still was shown.** A present with no draws since the last is left out here, as it would show an
   empty target, so the settings never came up and the question about going back only by its first frame, its cursor standing still.
   `rsx_d3d12_backend_present_again` shows the last picture again, with what lies over it.
+
+- **Only the menus and the text came out sharper at a higher internal resolution.** The scene is antialiased with two samples a pixel
+  and held as 2560x720, which was not taken for the display's size. The resolve pass needs no change: it reads between a pixel's two
+  samples, at any size. The half pixel in the viewports' offsets is one of the larger target's pixels now, not of the guest's, or the
+  first row and column stay undrawn.
 
 ## Compared with RPCS3
 

@@ -3,6 +3,18 @@ msgstr ""
 "Language: id\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "720p, as the games draw"
+msgstr "720p, bawaan game"
+
+msgid "The window's, at the start"
+msgstr "Ukuran jendela saat mulai"
+
+msgid "Internal resolution"
+msgstr "Resolusi internal"
+
+msgid "What the scene is drawn at. Higher is sharper and costs the graphics card more."
+msgstr "Resolusi gambar adegan. Makin tinggi makin tajam, dan makin berat bagi kartu grafis."
+
 msgid "Sharp bilinear"
 msgstr "Bilinear tajam"
 
@@ -60,8 +72,8 @@ msgstr "Inggris"
 msgid "Scaling"
 msgstr "Penskalaan"
 
-msgid "How the picture is scaled to the window. The games draw at 720p; FSR 1 keeps edges sharper in a larger window."
-msgstr "Cara gambar disesuaikan ke jendela. Game menggambar di 720p; FSR 1 menjaga tepi lebih tajam di jendela yang lebih besar."
+msgid "How the picture is scaled to the window. FSR 1 keeps edges sharper where the window is larger than the internal resolution."
+msgstr "Cara gambar disesuaikan ke jendela. FSR 1 menjaga tepi lebih tajam jika jendela lebih besar dari resolusi internal."
 
 msgid "FSR sharpening"
 msgstr "Penajaman FSR"
