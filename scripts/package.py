@@ -504,7 +504,7 @@ def cmd_release(args):
         for d, _, fs in sorted(os.walk(stage)):
             for f in sorted(fs):
                 z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), out).replace("\\", "/"))
-    shutil.copy2(os.path.join(ffmpeg, FFMPEG_TARBALL), out)
+    shutil.copy2(os.path.join(ffmpeg, FFMPEG_TARBALL), os.path.join(out, "ffmpeg-%s-source.tar.xz" % FFMPEG_VERSION))   # "source": or a launcher takes it for a Linux build
     # what reading a crash log takes; these stay here
     keep = os.path.join(out, "maps")
     os.makedirs(keep)
