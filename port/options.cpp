@@ -31,6 +31,9 @@ static const char* const k_enter_n[] = { "Cross", "Circle" };
 static const char* const k_uilang[] = { "auto", "en", "id" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia" };
 
+static const char* const k_after[] = { "return", "close" };
+static const char* const k_after_n[] = { "Come back", "Close" };
+
 #define LIST(v, n) v, n, (int)(sizeof v / sizeof v[0])
 #define SWITCH k_onoff, 0, 2
 static const Option k_options[] = {
@@ -82,6 +85,11 @@ static const Option k_options[] = {
       "No sound while another program's window is in front. The game runs on.", SWITCH },
     { OPT_SYSTEM, "trophies", "notices", "on", 0, "Trophy notices",
       "A notice over the game when a trophy is earned. Without it they are earned all the same.", SWITCH },
+
+    { OPT_LAUNCHER, "launcher", "after", "return", 0, "After the game", "What the launcher does once a game is closed.",
+      LIST(k_after, k_after_n) },
+    { OPT_LAUNCHER, "launcher", "animations", "on", 0, "Launcher animations",
+      "The living worlds and the movement between the pages. Off: a still picture, drawn only when something changes.", SWITCH },
 };
 
 int athena_option_count(void) { return (int)(sizeof k_options / sizeof k_options[0]); }

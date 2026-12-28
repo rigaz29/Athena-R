@@ -83,6 +83,9 @@ add_executable(Athena-R
     port/i18n.cpp
     port/trophies.cpp
     port/saves.cpp
+    port/session.cpp
+    port/launcher.cpp
+    port/launcher_art.cpp
     port/cpu_check.c
     port/game_module_host.c
     port/app.rc
@@ -90,11 +93,13 @@ add_executable(Athena-R
     ${HLE_NID_TABLE})
 set_source_files_properties(port/app.rc PROPERTIES OBJECT_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/port/athena.manifest;${CMAKE_CURRENT_SOURCE_DIR}/port/lang/id.po")
-set_source_files_properties(port/options.cpp port/game_menu.cpp port/i18n.cpp port/trophies.cpp port/saves.cpp PROPERTIES COMPILE_OPTIONS "/utf-8")
+set_source_files_properties(port/options.cpp port/game_menu.cpp port/i18n.cpp port/trophies.cpp port/saves.cpp
+    port/launcher.cpp port/session.cpp PROPERTIES COMPILE_OPTIONS "/utf-8")
 set_source_files_properties(port/cpu_check.c PROPERTIES COMPILE_DEFINITIONS "")
 target_include_directories(Athena-R PRIVATE "${RECOMP_ROOT}/menu" ${port_includes})
 target_compile_options(Athena-R PRIVATE ${port_options} $<$<COMPILE_LANGUAGE:CXX>:/Zc:tlsGuards->)
-target_link_libraries(Athena-R PRIVATE ps3recomp_runtime dbghelp user32 gdi32 winmm)
+target_link_libraries(Athena-R PRIVATE ps3recomp_runtime dbghelp user32 gdi32 winmm d2d1 dwrite dwmapi shell32
+    ole32 virtdisk dxgi)
 set_target_properties(Athena-R PROPERTIES LINKER_LANGUAGE CXX)
 target_link_options(Athena-R PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:athena_entry /MANIFEST:NO "/MAP:${CMAKE_BINARY_DIR}/Athena-R.map")
 

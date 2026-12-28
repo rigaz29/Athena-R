@@ -9,6 +9,7 @@
 
 #include "ppu_context.h"
 #include "../syscalls/sys_ppu_thread.h"
+#include "session.h"
 
 extern "C" void     ps3_hle_register_ctx(uint32_t nid, const char* name, void (*fn)(ppu_context*));
 extern "C" uint32_t vm_read32(uint64_t a);
@@ -18,7 +19,7 @@ extern "C" uint8_t  vm_read8(uint64_t a);
 static const struct { const char* name; const char* file; } k_programs[] = {
     { "menu", "EBOOT.BIN" }, { "gow1", "GOW1.self" }, { "gow2", "GOW2.self" },
 };
-#define EXIT_SPAWN 0x4F520000u   /* scripts/athena.py has it too */
+#define EXIT_SPAWN ATHENA_EXIT_SPAWN   /* scripts/athena.py has it too */
 
 extern "C" int athena_program_index(const char* name)
 {

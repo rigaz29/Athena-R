@@ -1,7 +1,8 @@
 /*
  * Athena-R -- the entry point
  *
- *   Athena-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]
+ *   Athena-R.exe                                                         the launcher (launcher.cpp)
+ *   Athena-R.exe --game menu|gow1|gow2 [--elf <file>] [--from-game]      one program
  *
  * Loads the DLL with the chosen program's lifted code (game_module.h), allocates the guest's memory, loads the
  * program's ELF, starts the frame clock and runs the entry. One process runs one of the update's three programs; the menu
@@ -21,6 +22,8 @@
 #include "version.h"
 #include "back_to_menu.h"
 #include "game_menu.h"
+#include "launcher.h"
+#include "session.h"
 #include "shader_build.h"
 #include "trophies.h"
 #include "ps3emu/thread_name.h"   /* ps3_thread_name: per-thread CPU tables and debuggers */
@@ -94,6 +97,7 @@ void     ps3_pad_filter_read(void);
  * -----------------------------------------------------------------------*/
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_window_thread(int on);   /* before init */
+extern "C" void rsx_d3d12_backend_open_on(int x, int y);
 extern "C" void rsx_d3d12_backend_present(void);
 extern "C" void rsx_d3d12_backend_present_again(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
@@ -452,6 +456,11 @@ int main(int argc, char** argv)
 {
     const char* elf = NULL;
     const char* game = "menu";
+    session_environment();
+    if (argc < 2) {
+        load_settings();
+        return athena_launcher();
+    }
     const bool build_shaders = argc > 1 && !strcmp(argv[1], "--build-shaders");   /* athena_shaders_ready's */
     bool from_game = false;             /* the menu, come back to: back_to_menu.cpp */
     for (int i = 1; i < argc; i++) {
@@ -474,6 +483,10 @@ int main(int argc, char** argv)
     load_settings();
     title_environment(program);
     if (build_shaders) return athena_build_shaders(getenv("ATHENA_ELF_DIR"));
+    if (const char* p = getenv("ATHENA_OPEN_AT")) {   /* the launcher's monitor */
+        int x, y;
+        if (sscanf(p, "%d,%d", &x, &y) == 2) rsx_d3d12_backend_open_on(x, y);
+    }
     if (program) athena_back_start();
     else if (from_game) athena_menu_skip_logos();
     timeBeginPeriod(1);                 /* the default granularity, ~15.6 ms, stretches every shorter wait */

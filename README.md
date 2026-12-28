@@ -29,9 +29,13 @@ python scripts/athena.py run gow1
 The disc image is mounted read-only and never written to; the update is unpacked into `gamedata/`. `run menu`, `run gow1`
 and `run gow2` start the three programs.
 
+`build\Athena-R.exe` by itself opens the launcher: both games and the Collection's menu to play, all the settings, the saves with
+their copies, and the trophies, for the mouse, the keyboard or a controller. It comes back when a game is closed. Its animations can
+be switched off under System.
+
 F1, or L3 held for half a second, opens the settings over the running game, in English or Indonesian: the internal
 resolution (720p to 4K, from the next start), scaling (FSR 1), sharpening, anti-aliasing, colours, window, controls. The game is held still meanwhile and changes are kept in `athena-r.ini`.
-The Saves tab lists copies of earlier saves, the last 20 of each game, and puts one back from the Collection's menu.
+The Saves tab lists copies of earlier saves, the last 20 of each game, and puts one back from the Collection's menu or the launcher.
 The last tab lists the trophies of both games; a notice shows as one is earned.
 F11 switches between a window and the whole screen, F12 takes a picture.
 

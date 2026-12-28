@@ -308,3 +308,159 @@ msgstr "Salinan bisa dikembalikan dari menu Collection, bukan saat game berjalan
 
 msgid "Enter or Cross puts this save back, with all its slots."
 msgstr "Enter atau Silang mengembalikan save ini, dengan semua slotnya."
+
+msgid "Play"
+msgstr "Mainkan"
+
+msgid "Choose your disc image (.iso) of God of War Collection, or its folder."
+msgstr "Pilih disc image (.iso) God of War Collection, atau foldernya."
+
+msgid "The disc image is no longer where it was. Choose it again."
+msgstr "Disc image tidak ada lagi di tempatnya. Pilih lagi."
+
+msgid "Windows could not mount the disc image."
+msgstr "Windows tidak bisa memasang disc image."
+
+msgid "This is another game. The port plays God of War Collection, BCUS98229."
+msgstr "Ini game lain. Port ini memainkan God of War Collection, BCUS98229."
+
+msgid "The game's files could not be linked into the vfs folder."
+msgstr "Berkas game tidak bisa ditautkan ke folder vfs."
+
+msgid "Looking for the disc..."
+msgstr "Mencari disc..."
+
+msgid "Choose..."
+msgstr "Pilih..."
+
+msgid "The update 1.01 or the games' code is not there yet: README.md tells how both are made."
+msgstr "Update 1.01 atau kode game belum ada: README.md menjelaskan cara membuat keduanya."
+
+msgid "Light"
+msgstr "Ringan"
+
+msgid "Balanced"
+msgstr "Seimbang"
+
+msgid "Crisp"
+msgstr "Tajam"
+
+msgid "Keyboard"
+msgstr "Keyboard"
+
+msgid "PlayStation controller"
+msgstr "Kontroler PlayStation"
+
+msgid "Nintendo controller"
+msgstr "Kontroler Nintendo"
+
+msgid "Xbox controller"
+msgstr "Kontroler Xbox"
+
+msgid "Custom"
+msgstr "Khusus"
+
+msgid "Collection menu"
+msgstr "Menu Collection"
+
+msgid "Picture"
+msgstr "Gambar"
+
+msgid "Ready to play"
+msgstr "Siap dimainkan"
+
+msgid "Running"
+msgstr "Berjalan"
+
+msgid "Starting..."
+msgstr "Memulai..."
+
+msgid "Last save"
+msgstr "Save terakhir"
+
+msgid "None yet"
+msgstr "Belum ada"
+
+msgid "Disc"
+msgstr "Disc"
+
+msgid "Found in the vfs folder."
+msgstr "Ditemukan di folder vfs."
+
+msgid "None chosen yet."
+msgstr "Belum dipilih."
+
+msgid "Save folder"
+msgstr "Folder save"
+
+msgid "The saves of both games and their copies."
+msgstr "Save kedua game beserta salinannya."
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "Logs"
+msgstr "Log"
+
+msgid "What each session wrote down, for when something goes wrong."
+msgstr "Catatan setiap sesi, untuk mencari sebab bila ada masalah."
+
+msgid "Defaults"
+msgstr "Bawaan"
+
+msgid "No save yet. Each time a game saves, the save before it is kept as a copy: the last 20."
+msgstr "Belum ada save. Setiap kali game menyimpan, save sebelumnya disimpan sebagai salinan: 20 yang terakhir."
+
+msgid "The one in use now is kept as a copy."
+msgstr "Yang sedang dipakai disimpan sebagai salinan."
+
+msgid "A copy, with all its slots."
+msgstr "Salinan, lengkap dengan semua slotnya."
+
+msgid "Press again"
+msgstr "Tekan lagi"
+
+msgid "Put back"
+msgstr "Kembalikan"
+
+msgid "Choose"
+msgstr "Pilih"
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "The settings file could not be written."
+msgstr "Berkas pengaturan tidak bisa ditulis."
+
+msgid "The game could not be started."
+msgstr "Game tidak bisa dimulai."
+
+msgid "The game ended unexpectedly. The newest log says more: System, Logs."
+msgstr "Game berhenti tidak semestinya. Lihat log terbaru: Sistem, Log."
+
+msgid "The disc image, or PS3_DISC.SFB in the game's folder"
+msgstr "Disc image, atau PS3_DISC.SFB di folder game"
+
+msgid "Disc image"
+msgstr "Disc image"
+
+msgid "Come back"
+msgstr "Muncul lagi"
+
+msgid "After the game"
+msgstr "Setelah game"
+
+msgid "What the launcher does once a game is closed."
+msgstr "Yang dilakukan launcher setelah game ditutup."
+
+msgid "Launcher animations"
+msgstr "Animasi launcher"
+
+msgid "The living worlds and the movement between the pages. Off: a still picture, drawn only when something changes."
+msgstr "Dunia yang hidup dan gerakan antarhalaman. Mati: gambar diam, digambar ulang hanya saat ada perubahan."
+
+msgid "%d of %d"
+msgstr "%d dari %d"
+
+msgid "Close"
+msgstr "Tutup"

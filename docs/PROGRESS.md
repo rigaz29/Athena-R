@@ -42,6 +42,14 @@ baseline of God of War was of a picture without its fog. What was compared with 
   running game holds parts of its save in memory. The save in use becomes a copy itself. Tried on copies of real saves: both games'
   own saves made one, God of War II refused a damaged save ("Error loading file") and loaded the one put back, and with a file of
   the save locked nothing was changed. The latest save has no copy until the next one.
+- The launcher (`port/launcher.cpp`, `port/launcher_art.cpp`; `port/session.cpp` from Origins-R mounts the disc and runs the
+  programs one after the other, as `athena.py run` does). Its pictures are drawn from paths, none is the game's. Tried with posted
+  mouse, key and controller messages, on copies of the saves: every page, the presets, a copy put back, both games started and closed,
+  God of War started from the Collection's menu, a game killed (it says so and names the log) and no disc known. On the development PC at
+  1120x720 a picture takes 5 ms, a quarter of one core and about 12% of the GPU at its idle clocks; nothing while another window is in
+  front, a game runs or the animations are off. Not tried: a real controller, a display at more than 100%, the disc's file dialog. With
+  no build of the games' code it only says so: building from the launcher is for the first release.
+  `ATHENA_LAUNCHER_FRONT=1` animates it behind other windows and prints its picture times, for a test.
 - Lines (sparks) are drawn one pixel wide, whatever width the game sets: thinner the higher the internal resolution.
 - NID 0x45FE2FCE (`_sys_spu_printf_initialize`) is unanswered in both games, which do not mind.
 - Neither game imports a way back to the menu: on a PS3 they are left through the XMB. The port has its own
