@@ -29,7 +29,7 @@ FIRST START
    Windows' firewall asks about rpcs3.exe, Cancel is fine: no network is needed.
 4. The update is found by itself if its .pkg is in the folder with your disc image, or if it is installed in the RPCS3
    you chose. Otherwise the launcher asks for it.
-5. Then the launcher builds the games' code on your PC: about 3 minutes on a Core i5-12400F, more on a slower CPU. You can stop it
+5. Then the launcher builds the games' code on your PC: 3 to 5 minutes on a Core i5-12400F, more on a slower CPU. You can stop it
    or close the launcher; it goes on from there the next time.
 6. Pick a game. Its first start prepares the shaders, which takes a moment.
 

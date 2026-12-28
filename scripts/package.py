@@ -420,6 +420,8 @@ def manifest():
     wrong = [k for k, v in defaults.items() if said.get(k) != v and not k.startswith("launcher/")]   # the launcher's window alone has those
     if wrong:
         o.die("recomplauncher.json: not port/options.cpp's defaults: " + ", ".join(wrong))
+    if [i.get("sha256") for i in m["inputs"] if i["id"] == "update"] != [o.UPDATE_PKG[1]]:
+        o.die("recomplauncher.json: the update's sha256 is not athena.py's")
     return path
 
 
@@ -497,7 +499,7 @@ def cmd_release(args):
     if digest(kit_dir) != kit_name:
         o.die("the kit folder changed while it built the games' code")
 
-    zip_path = os.path.join(out, name + "-win64.zip")
+    zip_path = os.path.join(out, name + "-windows-x64.zip")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for d, _, fs in sorted(os.walk(stage)):
             for f in sorted(fs):
