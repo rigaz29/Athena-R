@@ -2,8 +2,10 @@
 """textures.py - both games' textures from your disc as pictures, and an HD pack made from them (docs/MODS.md).
 
   python scripts/textures.py extract textures      every texture as a PNG, named by its id
+  python scripts/textures.py originals             a mod of the larger ones the disc has itself, for its smaller copies
   python scripts/textures.py upscaler              fetches the upscaler
   python scripts/textures.py hd                    makes mods/HD textures with it
+  python scripts/textures.py kratos                makes mods/Kratos and blades with it (kratos_textures.py)
 
 The ids are the runtime's (ps3recomp/libs/video/rsx_tex_replace.h). What this makes comes from the game: it is yours, and
 not to be passed on.
@@ -36,6 +38,7 @@ MODEL_SHA = {"ultrasharp-4x.bin": "fb3e279d40d4cddb44db4e684d59e68d0aa39852c8cc1
 GAMES = {"gow1": "GOW1/exec/gow1.psarc", "gow2": "GOW2/exec/gow2.psarc"}
 ARGB, XRGB, DXT1, DXT3, DXT5 = 0x85, 0x9E, 0x86, 0x87, 0x88      # the formats there are; the first two swizzled
 GTF = b"\0\0\0\x01\0\0\0\0\0\0\0\x80"                          # in a GTF's header: one texture, the first, its texels at 0x80
+TINT = 8              # of 255: how far a colour may be off before it is another one
 PAD = 16              # texels of the picture's other side, or its own edge mirrored, around what the upscaler gets
 BATCH = 40
 
@@ -188,6 +191,81 @@ def extract(args):
     print("%d textures in %s" % (len(jobs), args.folder))
 
 
+# ---- the disc's own larger copies ----
+
+def thumb(job):
+    """32x32 of its brightness, less the mean, as a vector of length 1; and the length it had."""
+    i, t = job
+    a = np.asarray(t.picture().convert("L").resize((32, 32), Image.BOX), np.float32)
+    a = (a - a.mean()).ravel()
+    n = float(np.linalg.norm(a))
+    return i, a / (n + 1e-3), n
+
+
+def same(job):
+    """Whether b is a, only larger, with something to see that a has not."""
+    a, b = (t.picture() for t in job)
+    d = np.asarray(a, np.float32) - np.asarray(b.resize(a.size, Image.BOX), np.float32)
+    if np.abs(d[..., :3]).mean() >= 8 or np.abs(d[..., 3]).mean() >= 5:
+        return False
+
+    k = max(min(a.size) // 8, 1)                        # one place that is another picture is enough to leave it
+    h, w = d.shape[0] // k, d.shape[1] // k
+
+    def place(x):
+        return x[:h * k, :w * k].reshape(h, k, w, k, -1).mean((1, 3))
+
+    tint = place(d[..., :3])                            # the same wall with a band of another colour
+    tint = np.abs(tint - tint.mean(2, keepdims=True)).max()
+    y = b.convert("L")
+    return place(np.abs(d)).max() < 20 and tint < TINT and lost(y, b.width // a.width, Image.BICUBIC).mean() > 1
+
+
+def twins(all_, ex):
+    """{id: the id of the same picture, twice as large or more}. God of War II has many of God of War's at half their size,
+    and Kratos in his armour twice as large on its title screen."""
+    v = [x for x in ex.map(thumb, all_.items(), chunksize=32) if x[2] > 100]
+    ids, m = [x[0] for x in v], np.stack([x[1] for x in v])
+    w, h = (np.array([getattr(all_[i], k) for i in ids]) for k in "wh")
+    pairs = []
+    for n, like in enumerate(m @ m.T):
+        # the most alike first; of those as good as it, the largest
+        k = np.where((like > 0.96) & (w >= 2 * w[n]) & (w * h[n] == h * w[n]) & (((w | h) & 3) == 0))[0]
+        pairs += [(ids[n], ids[j]) for j in sorted(k, key=lambda j: (-round(float(like[j]), 2), -w[j]))[:3]]
+    out = {}
+    for (a, b), yes in zip(pairs, ex.map(same, [(all_[a], all_[b]) for a, b in pairs], chunksize=16)):
+        if yes:
+            out.setdefault(a, b)
+    return out
+
+
+def coloured(big, small):
+    """The large picture in the colours of the small one, which can be a little lighter: all but its detail is the small one's."""
+    d = np.asarray(small.convert("RGB"), np.float32) - np.asarray(big.convert("RGB").resize(small.size, Image.BOX), np.float32)
+    d = Image.fromarray(np.clip(d * 2 + 128.5, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(min(small.size) / 64))
+    d = (np.asarray(d.resize(big.size, Image.BICUBIC), np.float32) - 128) / 2
+    im = Image.fromarray(np.clip(np.asarray(big.convert("RGB"), np.float32) + d + 0.5, 0, 255).astype(np.uint8)).convert("RGBA")
+    im.putalpha(big.getchannel("A"))
+    return im
+
+
+def original(job):
+    small, big, path = job
+    return save(coloured(big.picture(), small.picture()), path)
+
+
+def originals(args):
+    with concurrent.futures.ProcessPoolExecutor(args.jobs) as ex:
+        all_ = textures(args, ex)
+        jobs = []
+        for a, b in twins(all_, ex).items():
+            d = folder(args.out, all_[a].games)
+            os.makedirs(d, exist_ok=True)
+            jobs.append((all_[a], all_[b], os.path.join(d, "%016x.dds" % a)))
+        size = sum(ex.map(original, jobs, chunksize=4))
+    print("%d textures the disc has larger itself, %d MB, in %s" % (len(jobs), size >> 20, args.out))
+
+
 # ---- the HD pack ----
 
 def lost(y, f, how):
@@ -297,6 +375,35 @@ def bc1(rgb):
     return out.tobytes()
 
 
+def save(im, path):
+    """A picture with transparency to a DDS with all its levels: DXT1 if it has none, else DXT5."""
+    solid = im.getchannel("A").getextrema()[0] >= 250
+    if solid:
+        im = im.convert("RGB")
+    w, h = im.size
+    levels, bw, bh, data = 0, w, h, b""
+    while True:
+        b = io.BytesIO()
+        level = im if not levels else Image.merge(im.mode, [ch.resize((bw, bh), Image.BOX) for ch in im.split()])
+        blocks = bc1(np.asarray(level.convert("RGB")))
+        if not solid:                               # Pillow's transparency, and these colours after it, block by block
+            level.save(b, "DDS", pixel_format="DXT5")
+            both = np.frombuffer(b.getvalue(), np.uint8, len(blocks) * 2, 128).reshape(-1, 16).copy()
+            both[:, 8:] = np.frombuffer(blocks, np.uint8).reshape(-1, 8)
+            blocks = both.tobytes()
+        data += blocks
+        levels += 1
+        if bw == bh == 1:
+            break
+        bw, bh = max(bw // 2, 1), max(bh // 2, 1)
+    head = struct.pack("<7I44x", 124, 0xA1007, h, w, w * h // (2 if solid else 1), 0, levels) + struct.pack(
+        "<2I4s5I", 32, 4, b"DXT1" if solid else b"DXT5", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x401008, 0, 0, 0, 0)
+    with open(path + ".part", "wb") as o:
+        o.write(b"DDS " + head + data)
+    os.replace(path + ".part", path)
+    return len(data) + 128
+
+
 def repeats(a, axis):
     """Whether the picture goes on at its other side: the step across the seam is like the steps inside."""
     a = np.moveaxis(a.astype(np.float32), axis, 0)
@@ -328,56 +435,43 @@ def again(job):
     im.resize((im.width // 2, im.height // 2), Image.BOX).save(os.path.join(src, "%016x_4.png" % i))
 
 
-def enlarged(rgb, f, path):
-    """The upscaler's picture at twice the texture's size, in the game's colours."""
+def enlarged(rgb, f, path, times=2):
+    """The upscaler's picture at so many times the texture's size, in the game's colours."""
     w, h = rgb.size
+    size = w * times, h * times
     im = Image.open(path).convert("RGB")
     # what is around it goes: PAD texels of the picture handed over, w // f of which are the texture
     k = im.width / (w // f + 2 * PAD)
     c = round(PAD * k)
-    im = im.crop((c, c, im.width - c, im.height - c)).resize((w * 2, h * 2), Image.BOX if im.width - 2 * c > w * 2 else Image.BICUBIC)
+    im = im.crop((c, c, im.width - c, im.height - c)).resize(size, Image.BOX if im.width - 2 * c > size[0] else Image.BICUBIC)
     # Its colours are the game's: what differs once both are as small as what was handed over is taken back out.
     small = (w // f, h // f)
     d = np.asarray(rgb.resize(small, Image.BOX), np.float32) - np.asarray(im.resize(small, Image.BOX), np.float32)
-    d = np.stack([np.asarray(Image.fromarray(d[..., n]).resize((w * 2, h * 2), Image.BICUBIC)) for n in range(3)], -1)
+    d = np.stack([np.asarray(Image.fromarray(d[..., n]).resize(size, Image.BICUBIC)) for n in range(3)], -1)
     return np.asarray(im, np.float32) + d
+
+
+def twice(i, rgb, how, made):
+    """The upscaler's pictures of one texture made into one."""
+    a = [enlarged(rgb, f, os.path.join(made, "%016x_%d.png" % (i, f))) for f in how]
+    if len(a) > 1:
+        part = fine(rgb, sides(np.asarray(rgb)))[..., None]
+        a[0] = a[0] * part + a[1] * (1 - part)
+    return a[0]
+
+
+def store(a, base, path):
+    """Colours, and the transparency of the game's own texture made as large, to a DDS."""
+    im = Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8)).convert("RGBA")
+    im.putalpha(base.getchannel("A").resize(im.size, Image.BICUBIC))
+    return save(im, path)
 
 
 def finish(job):
     """The upscaler's pictures to a DDS of twice the texture's size, with all its levels."""
     i, t, how, made, path = job
-    w, h, base = t.w, t.h, t.picture()
-    rgb = base.convert("RGB")
-    a = [enlarged(rgb, f, os.path.join(made, "%016x_%d.png" % (i, f))) for f in how]
-    if len(a) > 1:
-        part = fine(rgb, sides(np.asarray(rgb)))[..., None]
-        a[0] = a[0] * part + a[1] * (1 - part)
-    im = Image.fromarray(np.clip(a[0] + 0.5, 0, 255).astype(np.uint8))
-    alpha = base.getchannel("A")
-    solid = alpha.getextrema()[0] >= 250
-    if not solid:
-        im.putalpha(alpha.resize((w * 2, h * 2), Image.BICUBIC))
-    levels, bw, bh, data = 0, w * 2, h * 2, b""
-    while True:
-        b = io.BytesIO()
-        level = im if not levels else Image.merge(im.mode, [ch.resize((bw, bh), Image.BOX) for ch in im.split()])
-        blocks = bc1(np.asarray(level.convert("RGB")))
-        if not solid:                               # Pillow's transparency, and these colours after it, block by block
-            level.save(b, "DDS", pixel_format="DXT5")
-            both = np.frombuffer(b.getvalue(), np.uint8, len(blocks) * 2, 128).reshape(-1, 16).copy()
-            both[:, 8:] = np.frombuffer(blocks, np.uint8).reshape(-1, 8)
-            blocks = both.tobytes()
-        data += blocks
-        levels += 1
-        if bw == bh == 1:
-            break
-        bw, bh = max(bw // 2, 1), max(bh // 2, 1)
-    head = struct.pack("<7I44x", 124, 0xA1007, h * 2, w * 2, w * h * 4 // (2 if solid else 1), 0, levels) + struct.pack(
-        "<2I4s5I", 32, 4, b"DXT1" if solid else b"DXT5", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x401008, 0, 0, 0, 0)
-    with open(path + ".part", "wb") as o:
-        o.write(b"DDS " + head + data)
-    os.replace(path + ".part", path)
-    return len(data) + 128
+    base = t.picture()
+    return store(twice(i, base.convert("RGB"), how, made), base, path)
 
 
 def upscale(args, src, made):
@@ -397,8 +491,10 @@ def hd(args):
 
 
 def make(args, ex):
-    jobs, had, left = [], 0, 0
-    for i, t in textures(args, ex).items():
+    jobs, had, left, larger = [], 0, 0, []
+    all_ = textures(args, ex)
+    twin = twins(all_, ex)
+    for i, t in all_.items():
         d = folder(args.out, t.games)
         path = os.path.join(d, "%016x.dds" % i)
         if args.only and "%016x" % i not in args.only:
@@ -407,6 +503,9 @@ def make(args, ex):
             left += 1
         elif os.path.isfile(path):
             had += 1
+        elif i in twin and not args.limit:
+            larger.append((t, all_[twin[i]], path))
+            os.makedirs(d, exist_ok=True)
         else:
             jobs.append((t.w * t.h, i, t, path))
             os.makedirs(d, exist_ok=True)
@@ -414,6 +513,9 @@ def make(args, ex):
     if args.limit:
         jobs = jobs[::max(len(jobs) // args.limit, 1)][:args.limit]
     print("%d textures to make, %d there already, %d left as they are" % (len(jobs), had, left), flush=True)
+    if larger:
+        list(ex.map(original, larger, chunksize=4))
+        print("%d the disc has larger itself: those" % len(larger), flush=True)
     t0, done, total, size, by = time.time(), 0, sum(j[0] for j in jobs), 0, {(): 0, (1,): 0, (2,): 0, (4,): 0, (1, 2): 0}
     for at in range(0, len(jobs), BATCH):
         part = jobs[at:at + BATCH]
@@ -439,6 +541,12 @@ def make(args, ex):
     print("in %s: from the size they have %d, from half %d, from both by place %d, from a quarter %d; "
           "%d of one colour left as they are" % (
         args.out, by[1,], by[2,], by[1, 2], by[4,], by[()]))
+
+
+def kratos(args):
+    import kratos_textures
+    with concurrent.futures.ProcessPoolExecutor(args.jobs) as ex:
+        kratos_textures.make(args, textures(args, ex), ex)
 
 
 def fetch(url, sha):
@@ -470,6 +578,9 @@ def main():
     e.add_argument("folder")
     e.add_argument("--only", nargs="*", help="only these ids")
     e.set_defaults(run=extract)
+    e = s.add_parser("originals", help="a mod of the larger copies the disc has itself")
+    e.add_argument("--out", default=os.path.join(ROOT, "mods", "Larger originals"))
+    e.set_defaults(run=originals)
     e = s.add_parser("hd", help="an HD pack; goes on where it was stopped")
     e.add_argument("--out", default=os.path.join(ROOT, "mods", "HD textures"))
     e.add_argument("--upscaler", default=UPSCALER, help="the folder with %s and models" % EXE)
@@ -478,6 +589,11 @@ def main():
     e.add_argument("--limit", type=int, default=0, help="only so many, taken from all sizes: a try")
     e.add_argument("--only", nargs="*", help="only these ids")
     e.set_defaults(run=hd)
+    e = s.add_parser("kratos", help="Kratos and his blades, by themselves")
+    e.add_argument("--out", default=os.path.join(ROOT, "mods", "Kratos and blades"))
+    e.add_argument("--upscaler", default=UPSCALER, help="the folder with %s and models" % EXE)
+    e.add_argument("--model", default=MODEL)
+    e.set_defaults(run=kratos)
     e = s.add_parser("upscaler", help="fetches the upscaler and its model")
     e.add_argument("--upscaler", default=UPSCALER)
     e.set_defaults(run=upscaler)

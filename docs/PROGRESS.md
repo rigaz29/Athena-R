@@ -154,6 +154,13 @@ guide.
   of the contrast an armour's pattern was gone, at 0.191 bricks were still better from half. `fine()` decides by place instead.
 - That pack for what is drawn up to the first fight (216 textures), at 1080p in both games: 59.1 and 59.7 flips a second, 59.7 and
   59.9 without it. Ornaments, floor patterns and wood are crisper; it is a small difference from the game's usual distance.
+- The disc has 557 textures larger itself (`twins()`): the same picture at 32x32, then the same colours place by place, so that a
+  wall with a band of another colour is not taken. All pairs were looked at. The title screen's Kratos is some 5 of 255 darker than
+  the one that is played, so a larger picture gets the smaller one's colours (`coloured()`).
+- `scripts/kratos_textures.py`: 12 blades and 12 textures of Kratos. An upscaler made the noise of a 128x64 blade into spots, which a
+  bright light in God of War II's first scene showed; it is smoothed where nothing is drawn. Seen in the games, with 59.7 and 59.9
+  flips a second: his clothes and first blade in God of War, his armour and blade in God of War II up to the first fight. The other
+  blades and his clothes later in God of War II only as pictures.
 - The whole HD pack was not made: time and size are from samples.
 
 ## FSR 3.1 / 4.1

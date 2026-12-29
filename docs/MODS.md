@@ -39,6 +39,16 @@ is first drawn.
 
 Not among them: the disc's menu, movies, one picture of the whole screen. Letters and buttons are not textures in these games but shapes.
 
+## Larger originals
+
+```
+python scripts/textures.py originals
+```
+
+The disc has some 550 textures twice: God of War II has many of God of War's at half their size, and Kratos in his armour twice
+as large on its title screen. This makes `mods\Larger originals` in half a minute, which shows the larger one for the smaller, in
+the smaller one's colours. Nothing is made up and no upscaler is needed.
+
 ## An HD pack from your disc
 
 ```
@@ -52,9 +62,19 @@ with them: each texture twice as wide and high, as DDS. By a sample of 120 that 
 1 GB. Stopped, it goes on where it was; `--limit 40` makes a few to look at first. `--upscaler` and `--model` take another model
 for the same program.
 
+The textures the disc has larger itself are taken from there.
+
+```
+python scripts/textures.py kratos
+```
+
+makes `mods\Kratos and blades` with the same upscaler in less than a minute: the blades of both games four times as large, with the
+grain and scratches of metal, and Kratos twice as large, with the skin of God of War II's title screen. It has fewer pictures
+than the others, so it goes over them. His other costumes and the other weapons are not in it.
+
 What it gives depends on the internal resolution (Graphics). At 720p the extra texels are drawn on what is near alone.
 
-The pack is made from the game: it is yours, not to be passed on, and this project gives none out.
+These mods are made from the game: they are yours, not to be passed on, and this project gives none out.
 
 How it does it: some of these textures are stored bigger than their detail. An upscaler takes such a picture for one that is
 meant to be soft and gives it back soft. From half its size it comes back sharp, but a pattern, an ornament or hair comes back as
