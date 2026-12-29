@@ -48,7 +48,7 @@ python scripts/textures.py hd
 
 The first fetches [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause) and the model 4x-UltraSharp by Kim2091
 (CC BY-NC-SA 4.0, from [Upscayl](https://github.com/upscayl/upscayl)) into `upscaler`. The second makes `mods\HD textures`
-with them: each texture twice as wide and high, as DDS. By a sample of 120 that is about 35 minutes on a Radeon RX 6700 XT, and
+with them: each texture twice as wide and high, as DDS. By a sample of 120 that is about an hour on a Radeon RX 6700 XT, and
 1 GB. Stopped, it goes on where it was; `--limit 40` makes a few to look at first. `--upscaler` and `--model` take another model
 for the same program.
 
@@ -57,6 +57,7 @@ What it gives depends on the internal resolution (Graphics). At 720p the extra t
 The pack is made from the game: it is yours, not to be passed on, and this project gives none out.
 
 How it does it: some of these textures are stored bigger than their detail. An upscaler takes such a picture for one that is
-meant to be soft and gives it back soft. So the size of the detail is measured first, by making the picture smaller and seeing
-whether anything is lost; the upscaler gets it at that size. Then the colours are set back to the game's, a texture that repeats
+meant to be soft and gives it back soft. From half its size it comes back sharp, but a pattern, an ornament or hair comes back as
+another one. So most are made both ways, and put together by place: where making the picture smaller loses nothing, a wall or a
+floor, the one from half its size; where it does, the other. Then the colours are set back to the game's, a texture that repeats
 still meets at its edges, and transparency is made bigger by itself.

@@ -150,6 +150,10 @@ guide.
   of the whole screen (1280x720) and four of 4 or 8 texels.
 - Seen: a PNG and an HD pack in both games, a mod over a pack, a broken file (the game's own stays, a line in the log), all of them
   off and on again while playing, single ones off in the launcher.
+- The HD pack chose one size for a whole texture, and left some 2,600 almost as they were. No threshold parts them: at a loss of 0.127
+  of the contrast an armour's pattern was gone, at 0.191 bricks were still better from half. `fine()` decides by place instead.
+- That pack for what is drawn up to the first fight (216 textures), at 1080p in both games: 59.1 and 59.7 flips a second, 59.7 and
+  59.9 without it. Ornaments, floor patterns and wood are crisper; it is a small difference from the game's usual distance.
 - The whole HD pack was not made: time and size are from samples.
 
 ## FSR 3.1 / 4.1

@@ -190,23 +190,39 @@ def extract(args):
 
 # ---- the HD pack ----
 
-def detail(rgb):
-    """How much smaller the picture can be made with nothing to see gone: 1, 2, or 4; 0 for one with nothing on it.
-    What is lost on the way down and up again, against how much there is in it. 4 is only for one made big texel by
-    texel: a soft one brought down to a quarter comes back with faces and beams that were never there."""
+def lost(y, f, how):
+    """What is gone, texel by texel, once the picture was made f times smaller and brought back."""
+    q = y.resize((y.width // f, y.height // f), Image.BOX).resize(y.size, how)
+    return np.abs(np.asarray(q, np.float32) - np.asarray(y, np.float32))
+
+
+def fine(rgb, ways):
+    """Where the picture has detail of the size of a texel, 0 to 1, at twice its size. An upscaler makes a soft wall
+    sharp only from half its size, and there a pattern, an ornament or hair comes back as another one: so by place."""
+    y = np.pad(np.asarray(rgb.convert("L")), ((PAD, PAD), (0, 0)), ways[0])
+    y = Image.fromarray(np.pad(y, ((0, 0), (PAD, PAD)), ways[1]))
+    e = Image.fromarray(np.clip(lost(y, 2, Image.BICUBIC) * 4, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))
+    e = np.asarray(e.resize((y.width * 2, y.height * 2), Image.BICUBIC), np.float32)[2 * PAD:-2 * PAD, 2 * PAD:-2 * PAD]
+    w = np.clip((e / 4 - 2.5) / 3.5, 0, 1)             # of 255: a soft wall is below 2.5, a pattern above 6
+    return w * w * (3 - 2 * w)
+
+
+def detail(rgb, ways):
+    """How much smaller the upscaler gets the picture: (1,), (2,), (4,), or (1, 2) for both, put together by fine();
+    none for a picture with nothing on it. 4 is only for one made big texel by texel: a soft one brought down to a
+    quarter comes back with faces and beams that were never there."""
     y = rgb.convert("L")
-    a = np.asarray(y, np.float32)
-    s = float(a.std())
+    s = float(np.asarray(y, np.float32).std())
     if s < 3:
-        return 0
-
-    def lost(f, how):
-        q = y.resize((y.width // f, y.height // f), Image.BOX).resize(y.size, how)
-        return float(np.abs(np.asarray(q, np.float32) - a).mean()) / s
-
-    if min(y.size) >= 128 and lost(4, Image.NEAREST) < 0.02:
-        return 4
-    return 2 if min(y.size) >= 64 and min(lost(2, Image.BICUBIC), lost(2, Image.NEAREST)) < 0.12 else 1
+        return ()
+    if min(y.size) >= 128 and lost(y, 4, Image.NEAREST).mean() < 0.02 * s:
+        return 4,
+    if min(y.size) < 64:
+        return 1,
+    if lost(y, 2, Image.NEAREST).mean() < 0.02 * s:
+        return 2,
+    w = fine(rgb, ways).mean()
+    return (2,) if w < 0.005 else (1,) if w > 0.97 else (1, 2)
 
 
 def _to565(c):
@@ -287,45 +303,56 @@ def repeats(a, axis):
     return float(np.abs(a[0] - a[-1]).mean()) <= 1.5 * float(np.abs(np.diff(a, axis=0)).mean()) + 1
 
 
+def sides(a):
+    return ["wrap" if repeats(a, k) else "symmetric" for k in (0, 1)]
+
+
 def prepare(job):
-    """The picture the upscaler gets, brought back to its detail and padded; and what finish() needs."""
+    """The pictures the upscaler gets, brought back to the size of their detail and padded; and which those are."""
     i, t, src = job
-    w, h, im = t.w, t.h, t.picture()
-    rgb = im.convert("RGB")
-    f = detail(rgb)
-    if not f:
-        return i, 0, None
-    a = np.asarray(rgb)
-    ways = ["wrap" if repeats(a, k) else "symmetric" for k in (0, 1)]
-    small = np.asarray(rgb.resize((w // f, h // f), Image.BOX) if f > 1 else rgb)
-    small = np.pad(small, ((PAD, PAD), (0, 0), (0, 0)), ways[0])
-    small = np.pad(small, ((0, 0), (PAD, PAD), (0, 0)), ways[1])
-    Image.fromarray(small).save(os.path.join(src, "%016x.png" % i))
-    return i, f, None
+    rgb = t.picture().convert("RGB")
+    ways = sides(np.asarray(rgb))
+    how = detail(rgb, ways)
+    for f in how:
+        small = np.asarray(rgb.resize((t.w // f, t.h // f), Image.BOX) if f > 1 else rgb)
+        small = np.pad(small, ((PAD, PAD), (0, 0), (0, 0)), ways[0])
+        small = np.pad(small, ((0, 0), (PAD, PAD), (0, 0)), ways[1])
+        Image.fromarray(small).save(os.path.join(src, "%016x_%d.png" % (i, f)))
+    return i, how
 
 
 def again(job):
     """A second pass for a picture of a quarter's detail: the first gave it the size it had, this is for twice that."""
     i, made, src = job
-    im = Image.open(os.path.join(made, "%016x.png" % i)).convert("RGB")
-    im.resize((im.width // 2, im.height // 2), Image.BOX).save(os.path.join(src, "%016x.png" % i))
+    im = Image.open(os.path.join(made, "%016x_4.png" % i)).convert("RGB")
+    im.resize((im.width // 2, im.height // 2), Image.BOX).save(os.path.join(src, "%016x_4.png" % i))
 
 
-def finish(job):
-    """The upscaler's picture to a DDS of twice the texture's size, with all its levels."""
-    i, t, f, made, path = job
-    w, h, base = t.w, t.h, t.picture()
-    im = Image.open(os.path.join(made, "%016x.png" % i)).convert("RGB")
+def enlarged(rgb, f, path):
+    """The upscaler's picture at twice the texture's size, in the game's colours."""
+    w, h = rgb.size
+    im = Image.open(path).convert("RGB")
     # what is around it goes: PAD texels of the picture handed over, w // f of which are the texture
     k = im.width / (w // f + 2 * PAD)
     c = round(PAD * k)
     im = im.crop((c, c, im.width - c, im.height - c)).resize((w * 2, h * 2), Image.BOX if im.width - 2 * c > w * 2 else Image.BICUBIC)
-    a = np.asarray(im, np.float32)
     # Its colours are the game's: what differs once both are as small as what was handed over is taken back out.
     small = (w // f, h // f)
-    d = np.asarray(base.convert("RGB").resize(small, Image.BOX), np.float32) - np.asarray(im.resize(small, Image.BOX), np.float32)
+    d = np.asarray(rgb.resize(small, Image.BOX), np.float32) - np.asarray(im.resize(small, Image.BOX), np.float32)
     d = np.stack([np.asarray(Image.fromarray(d[..., n]).resize((w * 2, h * 2), Image.BICUBIC)) for n in range(3)], -1)
-    im = Image.fromarray(np.clip(a + d + 0.5, 0, 255).astype(np.uint8))
+    return np.asarray(im, np.float32) + d
+
+
+def finish(job):
+    """The upscaler's pictures to a DDS of twice the texture's size, with all its levels."""
+    i, t, how, made, path = job
+    w, h, base = t.w, t.h, t.picture()
+    rgb = base.convert("RGB")
+    a = [enlarged(rgb, f, os.path.join(made, "%016x_%d.png" % (i, f))) for f in how]
+    if len(a) > 1:
+        part = fine(rgb, sides(np.asarray(rgb)))[..., None]
+        a[0] = a[0] * part + a[1] * (1 - part)
+    im = Image.fromarray(np.clip(a[0] + 0.5, 0, 255).astype(np.uint8))
     alpha = base.getchannel("A")
     solid = alpha.getextrema()[0] >= 250
     if not solid:
@@ -387,33 +414,31 @@ def make(args, ex):
     if args.limit:
         jobs = jobs[::max(len(jobs) // args.limit, 1)][:args.limit]
     print("%d textures to make, %d there already, %d left as they are" % (len(jobs), had, left), flush=True)
-    t0, done, total, size, plain, by = time.time(), 0, sum(j[0] for j in jobs), 0, 0, {1: 0, 2: 0, 4: 0}
+    t0, done, total, size, by = time.time(), 0, sum(j[0] for j in jobs), 0, {(): 0, (1,): 0, (2,): 0, (4,): 0, (1, 2): 0}
     for at in range(0, len(jobs), BATCH):
         part = jobs[at:at + BATCH]
         with tempfile.TemporaryDirectory(prefix="athena-hd-") as tmp:
             src, made, src2, made2 = (os.path.join(tmp, n) for n in ("in", "out", "in2", "out2"))
             for d in (src, made, src2, made2):
                 os.mkdir(d)
-            scale = {i: f for i, f, _ in ex.map(prepare, [(j[1], j[2], src) for j in part])}
+            how = dict(ex.map(prepare, [(j[1], j[2], src) for j in part]))
             if os.listdir(src):
                 upscale(args, src, made)
-            quarter = [j for j in part if scale[j[1]] == 4]
+            quarter = [j for j in part if how[j[1]] == (4,)]
             if quarter:
                 list(ex.map(again, [(j[1], made, src2) for j in quarter]))
                 upscale(args, src2, made2)
-            size += sum(ex.map(finish, [(j[1], j[2], scale[j[1]], made2 if scale[j[1]] == 4 else made, j[3])
-                                        for j in part if scale[j[1]]]))
-        for f in scale.values():
-            if f:
-                by[f] += 1
-            else:
-                plain += 1
+            size += sum(ex.map(finish, [(j[1], j[2], how[j[1]], made2 if how[j[1]] == (4,) else made, j[3])
+                                        for j in part if how[j[1]]]))
+        for k in how.values():
+            by[k] += 1
         done += sum(j[0] for j in part)
         t = time.time() - t0
         print("%d of %d, %d MB, %d:%02d, about %d min left" % (min(at + BATCH, len(jobs)), len(jobs), size >> 20, t // 60,
               t % 60, round(t / done * (total - done) / 60)), flush=True)
-    print("in %s: from the size they have %d, from half %d, from a quarter %d; %d of one colour left as they are" % (
-        args.out, by[1], by[2], by[4], plain))
+    print("in %s: from the size they have %d, from half %d, from both by place %d, from a quarter %d; "
+          "%d of one colour left as they are" % (
+        args.out, by[1,], by[2,], by[1, 2], by[4,], by[()]))
 
 
 def fetch(url, sha):
@@ -463,11 +488,11 @@ def main():
 
 
 def load():
-    global Image, np, xxhash
+    global Image, ImageFilter, np, xxhash
     try:
         import numpy as np
         import xxhash
-        from PIL import Image
+        from PIL import Image, ImageFilter
     except ImportError as e:
         die("%s is missing: pip install pillow numpy xxhash" % e.name)
 
